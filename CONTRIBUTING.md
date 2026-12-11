@@ -24,7 +24,7 @@ files and are only added to the test list when the fixtures are present:
 
 ```bash
 FH2_TEST_SAVES="$HOME/Library/Application Support/fheroes2/files/save" \
-H2_TEST_FIXTURES="homm2-to-fheroes2/tests/fixtures" \
+H2_TEST_FIXTURES="../homm2-to-fheroes2/tests/fixtures" \
 ctest --test-dir build
 ```
 
