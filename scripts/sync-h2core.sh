@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-H2_DIR="${1:-homm2-to-fheroes2}"
+H2_DIR="${1:-../homm2-to-fheroes2}"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR_DIR="$PROJECT_DIR/vendor/h2core"
 

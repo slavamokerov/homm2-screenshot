@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-EDITOR_DIR="${1:-fheroes2-save-editor}"
+EDITOR_DIR="${1:-../fheroes2-save-editor}"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR_DIR="$PROJECT_DIR/vendor/fh2core"
 
