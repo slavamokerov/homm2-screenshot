@@ -11,10 +11,10 @@
 
 #include "castlerender.h"
 #include "gamefont.h"
-#include "layout_json.h"
 #include "herocard.h"
 #include "infochips.h"
 #include "layout_engine.h"
+#include "layout_json.h"
 #include "textutil.h"
 
 namespace fh2poster {
@@ -28,8 +28,8 @@ void drawContained( QPainter & p, const QRect & r, const QImage & img )
 {
     if ( img.isNull() || r.width() <= 0 || r.height() <= 0 )
         return;
-    const double s = std::min( static_cast<double>( r.width() ) / img.width(),
-                               static_cast<double>( r.height() ) / img.height() );
+    const double s =
+        std::min( static_cast<double>( r.width() ) / img.width(), static_cast<double>( r.height() ) / img.height() );
     const int w = std::max( 1, static_cast<int>( std::lround( img.width() * s ) ) );
     const int h = std::max( 1, static_cast<int>( std::lround( img.height() * s ) ) );
     const int x = r.x() + ( r.width() - w ) / 2;
@@ -48,7 +48,8 @@ constexpr int ADV_B = 16;      // borderWidthPx
 constexpr int ADV_TILE = 32;   // tileWidthPx
 constexpr int ADV_RADAR = 144; // radarWidthPx
 
-void repeatPattern( QPainter & p, const QImage & in, int inX, int inY, int inW, int inH, int outX, int outY, int width, int height )
+void repeatPattern( QPainter & p, const QImage & in, int inX, int inY, int inW, int inH, int outX, int outY, int width,
+                    int height )
 {
     if ( inX < 0 || inY < 0 || outX < 0 || outY < 0 || inW <= 0 || inH <= 0 || width <= 0 || height <= 0 )
         return;
@@ -66,7 +67,8 @@ void repeatPattern( QPainter & p, const QImage & in, int inX, int inY, int inW, 
         for ( int x = 0; x < countX; ++x )
             p.drawImage( outX + x * inW, outY + height - restHeight, in.copy( inX, inY, inW, restHeight ) );
         if ( restWidth != 0 )
-            p.drawImage( outX + width - restWidth, outY + height - restHeight, in.copy( inX, inY, restWidth, restHeight ) );
+            p.drawImage( outX + width - restWidth, outY + height - restHeight,
+                         in.copy( inX, inY, restWidth, restHeight ) );
     }
 }
 
@@ -86,12 +88,18 @@ void drawAdvStripH( QPainter & p, const QImage & b, int x, int y, int w, bool bo
     const int padR = pad - padL;
     const int rightW = std::max( 0, b.width() - 286 );
     int cx = x;
-    p.drawImage( cx, y, b.copy( 0, srcY, 193, ADV_B ) );                     cx += 193;
-    repeatPattern( p, b, 193, srcY, 6, ADV_B, cx, y, 6 + padL, ADV_B );      cx += 6 + padL;
-    p.drawImage( cx, y, b.copy( 199, srcY, 24, ADV_B ) );                    cx += 24;
-    repeatPattern( p, b, 223, srcY, ADV_TILE, ADV_B, cx, y, repeatW, ADV_B ); cx += repeatW;
-    p.drawImage( cx, y, b.copy( 255, srcY, 25, ADV_B ) );                    cx += 25;
-    repeatPattern( p, b, 280, srcY, 6, ADV_B, cx, y, 6 + padR, ADV_B );      cx += 6 + padR;
+    p.drawImage( cx, y, b.copy( 0, srcY, 193, ADV_B ) );
+    cx += 193;
+    repeatPattern( p, b, 193, srcY, 6, ADV_B, cx, y, 6 + padL, ADV_B );
+    cx += 6 + padL;
+    p.drawImage( cx, y, b.copy( 199, srcY, 24, ADV_B ) );
+    cx += 24;
+    repeatPattern( p, b, 223, srcY, ADV_TILE, ADV_B, cx, y, repeatW, ADV_B );
+    cx += repeatW;
+    p.drawImage( cx, y, b.copy( 255, srcY, 25, ADV_B ) );
+    cx += 25;
+    repeatPattern( p, b, 280, srcY, 6, ADV_B, cx, y, 6 + padR, ADV_B );
+    cx += 6 + padR;
     p.drawImage( cx, y, b.copy( 286, srcY, rightW, ADV_B ) );
 }
 
@@ -107,10 +115,14 @@ void drawAdvStripV( QPainter & p, const QImage & b, int x, int y, int h, bool ri
     const int repeatH = ( extra / ADV_TILE + 1 ) * ADV_TILE;
     const int pad = extra % ADV_TILE;
     int cy = y;
-    p.drawImage( x, cy, b.copy( srcX, 16, ADV_B, 239 ) );                      cy += 239;
-    repeatPattern( p, b, srcX, 255, ADV_B, ADV_TILE, x, cy, ADV_B, repeatH );  cy += repeatH;
-    p.drawImage( x, cy, b.copy( srcX, 287, ADV_B, 125 ) );                     cy += 125;
-    repeatPattern( p, b, srcX, 412, ADV_B, 4, x, cy, ADV_B, 4 + pad );         cy += 4 + pad;
+    p.drawImage( x, cy, b.copy( srcX, 16, ADV_B, 239 ) );
+    cy += 239;
+    repeatPattern( p, b, srcX, 255, ADV_B, ADV_TILE, x, cy, ADV_B, repeatH );
+    cy += repeatH;
+    p.drawImage( x, cy, b.copy( srcX, 287, ADV_B, 125 ) );
+    cy += 125;
+    repeatPattern( p, b, srcX, 412, ADV_B, 4, x, cy, ADV_B, 4 + pad );
+    cy += 4 + pad;
     p.drawImage( x, cy, b.copy( srcX, 416, ADV_B, b.height() - 16 - 416 ) );
 }
 
@@ -131,13 +143,20 @@ void drawAdvMiddleV( QPainter & p, const QImage & b, int x, int y, int h )
     const int bottomH = repeatH - topH;
     const int pad = extra % ADV_TILE;
     int cy = y;
-    p.drawImage( x, cy, b.copy( srcX, 16, ADV_B, 239 ) );                       cy += 239;
-    repeatPattern( p, b, srcX, 255, ADV_B, ADV_TILE, x, cy, ADV_B, topH );      cy += topH;
-    p.drawImage( x, cy, b.copy( srcX, 287, ADV_B, 50 ) );                       cy += 50;
-    p.drawImage( x, cy, b.copy( srcX, 337, ADV_B, ADV_TILE ) );                 cy += ADV_TILE;
-    repeatPattern( p, b, srcX, 337, ADV_B, ADV_TILE, x, cy, ADV_B, bottomH );   cy += bottomH;
-    p.drawImage( x, cy, b.copy( srcX, 369, ADV_B, 43 ) );                       cy += 43;
-    repeatPattern( p, b, srcX, 412, ADV_B, 8, x, cy, ADV_B, 8 + pad );          cy += 8 + pad;
+    p.drawImage( x, cy, b.copy( srcX, 16, ADV_B, 239 ) );
+    cy += 239;
+    repeatPattern( p, b, srcX, 255, ADV_B, ADV_TILE, x, cy, ADV_B, topH );
+    cy += topH;
+    p.drawImage( x, cy, b.copy( srcX, 287, ADV_B, 50 ) );
+    cy += 50;
+    p.drawImage( x, cy, b.copy( srcX, 337, ADV_B, ADV_TILE ) );
+    cy += ADV_TILE;
+    repeatPattern( p, b, srcX, 337, ADV_B, ADV_TILE, x, cy, ADV_B, bottomH );
+    cy += bottomH;
+    p.drawImage( x, cy, b.copy( srcX, 369, ADV_B, 43 ) );
+    cy += 43;
+    repeatPattern( p, b, srcX, 412, ADV_B, 8, x, cy, ADV_B, 8 + pad );
+    cy += 8 + pad;
     p.drawImage( x, cy, b.copy( srcX, 420, ADV_B, b.height() - 16 - 420 ) );
 }
 
@@ -183,7 +202,8 @@ const char * chipNames[] = { "minimap", "resources", "calendar", "rumors", "puzz
 
 } // namespace
 
-QImage renderMap( const fh2::WorldData & world, const fh2::Assets & assets, int mapPx, int selectedColor, bool withFog, RouteMode routes )
+QImage renderMap( const fh2::WorldData & world, const fh2::Assets & assets, int mapPx, int selectedColor, bool withFog,
+                  RouteMode routes )
 {
     MapRender mapRender( assets );
     return mapRender.render( world, mapPx, selectedColor, withFog, routes );
@@ -212,8 +232,8 @@ int resourceColor( const fh2::SaveFile & save, const fh2::WorldData & world, int
     return 1;
 }
 
-QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, const fh2::Assets & assets, const PosterOptions & options,
-                     layout::LayoutResult * layoutOut, QString * errorOut )
+QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, const fh2::Assets & assets,
+                     const PosterOptions & options, layout::LayoutResult * layoutOut, QString * errorOut )
 {
     if ( world.width <= 0 )
         return {};
@@ -308,7 +328,8 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                 enabledTextChips.insert( tn );
         if ( chipEnabled( "minimap" ) ) {
             const QImage m = cm.renderChip( "minimap", world, save.mapInfo(), options.selectedColor, sq, sq );
-            in.chipSizes.push_back( { std::min( std::max( 64, m.width() ), sq + 8 ), std::min( std::max( 24, m.height() ), sq + 8 ) } );
+            in.chipSizes.push_back(
+                { std::min( std::max( 64, m.width() ), sq + 8 ), std::min( std::max( 24, m.height() ), sq + 8 ) } );
         }
         if ( anyTextChip ) {
             const QImage m = cm.renderInfo( world, save.mapInfo(), infoColor, 258 * s, enabledTextChips );
@@ -367,20 +388,21 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
         }
 
         res = layout::computeCartoucheLayout( in );
-    }
-    else {
+    } else {
         // A user JSON schema (--layout file.json).
         layout::LayoutParams params;
         QFile file( QString::fromStdString( options.layoutName ) );
         if ( !file.open( QIODevice::ReadOnly ) ) {
             if ( errorOut )
-                *errorOut = QStringLiteral( "cannot open the layout file %1" ).arg( QString::fromStdString( options.layoutName ) );
+                *errorOut = QStringLiteral( "cannot open the layout file %1" )
+                                .arg( QString::fromStdString( options.layoutName ) );
             return {};
         }
         QString error;
         if ( !layoutFromJson( file.readAll(), params, &error ) ) {
             if ( errorOut )
-                *errorOut = QStringLiteral( "invalid layout %1: %2" ).arg( QString::fromStdString( options.layoutName ), error );
+                *errorOut = QStringLiteral( "invalid layout %1: %2" )
+                                .arg( QString::fromStdString( options.layoutName ), error );
             return {};
         }
         params.scale = static_cast<int>( options.scale );
@@ -399,8 +421,8 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                 continue;
             std::vector<int> hs;
             for ( size_t i = 0; i < world.heroes.size(); ++i )
-                if ( world.heroes[i].color != 0
-                     && ( options.selectedColor == 0 || world.heroes[i].color == options.selectedColor ) )
+                if ( world.heroes[i].color != 0 &&
+                     ( options.selectedColor == 0 || world.heroes[i].color == options.selectedColor ) )
                     hs.push_back( heroRenderMetrics.contentHeight( world.heroes[i] ) );
             if ( !hs.empty() )
                 z.grid.fixedHList = std::move( hs );
@@ -419,8 +441,11 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                     continue;
                 const int cw = ( idx < presetsW.size() && presetsW[idx] > 0 ) ? presetsW[idx] : z.grid.fixedW;
                 const bool fixed = ( std::string( cn ) == "minimap" || std::string( cn ) == "puzzle" );
-                const int ch = fixed ? ( ( idx < presetsH.size() && presetsH[idx] > 0 ) ? presetsH[idx] : z.grid.fixedH )
-                                     : std::max( 1, chipsMetrics.renderChip( cn, world, save.mapInfo(), options.selectedColor, cw, 2000 ).height() );
+                const int ch =
+                    fixed ? ( ( idx < presetsH.size() && presetsH[idx] > 0 ) ? presetsH[idx] : z.grid.fixedH )
+                          : std::max(
+                                1, chipsMetrics.renderChip( cn, world, save.mapInfo(), options.selectedColor, cw, 2000 )
+                                       .height() );
                 ws.push_back( std::max( 64, cw ) );
                 hs.push_back( std::max( 24, ch ) );
                 ++idx;
@@ -448,8 +473,7 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                 if ( c.color == g.color )
                     castleOrder.push_back( c );
         }
-    }
-    else {
+    } else {
         for ( const fh2::WorldHero & h : world.heroes )
             if ( h.color != 0 && ( options.selectedColor == 0 || h.color == options.selectedColor ) )
                 heroOrder.push_back( h );
@@ -514,7 +538,8 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                 QImage probe( 32, 32, QImage::Format_ARGB32 );
                 probe.fill( Qt::transparent );
                 QPainter pp( &probe );
-                gfont.drawText( pp, 0, 0, QStringLiteral( "H" ), fh2::GameFont::Size::NORMAL, fh2::GameFont::Color::YELLOW );
+                gfont.drawText( pp, 0, 0, QStringLiteral( "H" ), fh2::GameFont::Size::NORMAL,
+                                fh2::GameFont::Color::YELLOW );
                 pp.end();
                 for ( int y = 0; y < probe.height(); ++y )
                     for ( int x = 0; x < probe.width(); ++x )
@@ -587,11 +612,13 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
             std::vector<QImage> chipImgs;
             const int sD = static_cast<int>( options.scale );
             if ( chipEnabledD( "minimap" ) )
-                chipImgs.push_back( chips.renderChip( "minimap", world, save.mapInfo(), options.selectedColor, 300 * sD, 300 * sD ) );
+                chipImgs.push_back(
+                    chips.renderChip( "minimap", world, save.mapInfo(), options.selectedColor, 300 * sD, 300 * sD ) );
             if ( anyTextD )
                 chipImgs.push_back( chips.renderInfo( world, save.mapInfo(), infoColor, 258 * sD, enabledText4 ) );
             if ( chipEnabledD( "puzzle" ) )
-                chipImgs.push_back( chips.renderChip( "puzzle", world, save.mapInfo(), options.selectedColor, 300 * sD, 300 * sD ) );
+                chipImgs.push_back(
+                    chips.renderChip( "puzzle", world, save.mapInfo(), options.selectedColor, 300 * sD, 300 * sD ) );
             const auto & rects = res.blocks.at( "chips" );
             const size_t n = std::min( rects.size(), chipImgs.size() );
             for ( size_t i = 0; i < n; ++i ) {
@@ -615,7 +642,8 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
             if ( font.valid() ) {
                 const int naturalW = font.textWidth( titleText, fh2::GameFont::Size::NORMAL );
                 const int naturalH = font.lineHeight( fh2::GameFont::Size::NORMAL );
-                const int scale = std::max( 1, std::min( ( r.w - 40 ) / std::max( 1, naturalW ), ( r.h - 12 ) / naturalH ) );
+                const int scale =
+                    std::max( 1, std::min( ( r.w - 40 ) / std::max( 1, naturalW ), ( r.h - 12 ) / naturalH ) );
                 QImage buf( std::max( 1, naturalW + 4 ), std::max( 1, naturalH + 2 ), QImage::Format_ARGB32 );
                 buf.fill( Qt::transparent );
                 QPainter tp( &buf );
@@ -637,9 +665,7 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
             const int canvasW = res.canvasW;
             const int sepX0 = ADV_B;
             const int sepX1 = canvasW - ADV_B;
-            const auto hSep = [&]( int yc ) {
-                drawAdvStripH( p, bb, sepX0, yc - ADV_B / 2, sepX1 - sepX0, false );
-            };
+            const auto hSep = [&]( int yc ) { drawAdvStripH( p, bb, sepX0, yc - ADV_B / 2, sepX1 - sepX0, false ); };
             const auto vSep = [&]( int xc, int y0, int y1 ) {
                 if ( y1 - y0 >= ADV_B )
                     drawAdvMiddleV( p, bb, xc - ADV_B / 2, y0, y1 - y0 );
@@ -681,9 +707,11 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                     if ( !found )
                         rows.push_back( { ry, { static_cast<int>( i ) } } );
                 }
-                std::sort( rows.begin(), rows.end(), []( const auto & a, const auto & b ) { return a.first < b.first; } );
+                std::sort( rows.begin(), rows.end(),
+                           []( const auto & a, const auto & b ) { return a.first < b.first; } );
                 for ( auto & row : rows ) {
-                    std::sort( row.second.begin(), row.second.end(), [&]( int a, int b ) { return rs[a].x < rs[b].x; } );
+                    std::sort( row.second.begin(), row.second.end(),
+                               [&]( int a, int b ) { return rs[a].x < rs[b].x; } );
                     // The separators run the full height of the row (like a
                     // spreadsheet grid), not just the overlap of two neighbors.
                     int rowTop = rs[row.second.front()].y;
@@ -693,7 +721,9 @@ QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, c
                         rowBottom = std::max( rowBottom, rs[idx].y + rs[idx].h );
                     }
                     const int vTop = ( yMapSep >= 0 && yMapSep + ADV_B / 2 < rowTop ) ? yMapSep + ADV_B / 2 : rowTop;
-                    const int vBottom = ( yFirstGroupSep >= 0 && yFirstGroupSep - ADV_B / 2 > rowBottom ) ? yFirstGroupSep - ADV_B / 2 : rowBottom;
+                    const int vBottom = ( yFirstGroupSep >= 0 && yFirstGroupSep - ADV_B / 2 > rowBottom )
+                                            ? yFirstGroupSep - ADV_B / 2
+                                            : rowBottom;
                     for ( size_t i = 0; i + 1 < row.second.size(); ++i ) {
                         const layout::Rect & a = rs[row.second[i]];
                         const layout::Rect & b = rs[row.second[i + 1]];

@@ -32,10 +32,14 @@ QImage cropContent( QImage img, int fixedTop = -1 )
     for ( int yy = 0; yy < h; ++yy ) {
         for ( int xx = 0; xx < w; ++xx ) {
             if ( qAlpha( img.pixel( xx, yy ) ) > 0 ) {
-                if ( xx < minX ) minX = xx;
-                if ( xx > maxX ) maxX = xx;
-                if ( yy < minY ) minY = yy;
-                if ( yy > maxY ) maxY = yy;
+                if ( xx < minX )
+                    minX = xx;
+                if ( xx > maxX )
+                    maxX = xx;
+                if ( yy < minY )
+                    minY = yy;
+                if ( yy > maxY )
+                    maxY = yy;
             }
         }
     }
@@ -54,11 +58,10 @@ QImage cropContent( QImage img, int fixedTop = -1 )
 
 } // namespace
 
-InfoChips::InfoChips( const fh2::Assets & assets )
-    : _a( assets )
-{}
+InfoChips::InfoChips( const fh2::Assets & assets ) : _a( assets ) {}
 
-QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & world, const fh2::MapInfo & mapInfo, int selectedColor, int w, int h ) const
+QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & world, const fh2::MapInfo & mapInfo,
+                              int selectedColor, int w, int h ) const
 {
     QImage img( w, h, QImage::Format_ARGB32 );
     // Transparent chip backgrounds: the content itself (minimap with fog, the
@@ -70,7 +73,8 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
     fh2::GameFont font( &_a );
     // All chip text is left-aligned at the chip's left edge (like the game's
     // info panels); only the resource counts are centered under their icons.
-    const auto body = [&]( int y, const QString & text, const fh2::GameFont::Color color = fh2::GameFont::Color::WHITE ) {
+    const auto body = [&]( int y, const QString & text,
+                           const fh2::GameFont::Color color = fh2::GameFont::Color::WHITE ) {
         if ( font.valid() )
             font.drawText( p, 4, y, text, fh2::GameFont::Size::NORMAL, color );
     };
@@ -93,14 +97,15 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                     if ( !g.isNull() ) {
                         // Orient the tile like the main map (maprender): the ground
                         // tiles carry a water/shore direction in terrainFlags.
-                        const int shape = t.terrainFlags & 0x3;
-                        if ( shape & 2 )
-                            g = g.mirrored( true, false );
-                        if ( shape & 1 )
-                            g = g.mirrored( false, true );
+                        const uint32_t shape = t.terrainFlags & 0x3u;
+                        if ( shape & 2u )
+                            g = g.flipped( Qt::Horizontal );
+                        if ( shape & 1u )
+                            g = g.flipped( Qt::Vertical );
                         wp.drawImage( tx * TILE, ty * TILE, g );
                     }
-                    if ( fogActive && ( t.fogColors & selectedColor ) ) {
+                    if ( fogActive &&
+                         ( static_cast<uint32_t>( t.fogColors ) & static_cast<uint32_t>( selectedColor ) ) ) {
                         // Solid fog for the selected player (like CLOF32 on the map).
                         wp.fillRect( tx * TILE, ty * TILE, TILE, TILE, QColor( 16, 18, 24 ) );
                     }
@@ -113,7 +118,8 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
             const auto fogged = [&]( int x, int y ) {
                 if ( x < 0 || y < 0 || x >= world.width || y >= world.height )
                     return true;
-                return ( world.tiles[static_cast<size_t>( y ) * world.width + x].fogColors & selectedColor ) != 0;
+                return ( world.tiles[static_cast<size_t>( y ) * world.width + x].fogColors &
+                         static_cast<uint32_t>( selectedColor ) ) != 0;
             };
             const auto colorRgb = []( uint8_t cbit ) {
                 switch ( cbit ) {
@@ -123,7 +129,7 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                 case 0x08: return QColor( 220, 200, 40 );  // yellow
                 case 0x10: return QColor( 230, 140, 30 );  // orange
                 case 0x20: return QColor( 160, 60, 200 );  // purple
-                default:   return QColor( 200, 200, 200 );
+                default: return QColor( 200, 200, 200 );
                 }
             };
             for ( const fh2::WorldCastle & c : world.castles ) {
@@ -134,7 +140,8 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
             for ( const fh2::WorldHero & hh : world.heroes ) {
                 if ( fogActive && fogged( hh.centerX, hh.centerY ) )
                     continue;
-                mp.fillRect( hh.centerX * mw / world.width, hh.centerY * mh / world.height, 3, 3, colorRgb( hh.color ) );
+                mp.fillRect( hh.centerX * mw / world.width, hh.centerY * mh / world.height, 3, 3,
+                             colorRgb( hh.color ) );
             }
         }
         p.drawImage( ( w - mw ) / 2, ( h - mh ) / 2, mini );
@@ -168,15 +175,15 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
             const int row = i / 2; // i == 6 (gold) lands in the fourth row
             const fh2::IcnSprite & icon = _a.icnSprite( "RESOURCE.ICN", order[i] );
             const int iw = icon.image.width();
-            const int cx = ( i < 6 ) ? blockX + ( i % 2 ) * ( iconW + gap ) + ( iconW - iw ) / 2
-                                     : blockX + ( blockW - iw ) / 2;
+            const int cx =
+                ( i < 6 ) ? blockX + ( i % 2 ) * ( iconW + gap ) + ( iconW - iw ) / 2 : blockX + ( blockW - iw ) / 2;
             const int cy = y0 + row * rowH;
             if ( !icon.isNull() )
                 p.drawImage( cx, cy, icon.image );
             if ( font.valid() ) {
                 const QString num = QString::number( k->resources[order[i]] );
-                font.drawText( p, cx + ( iw - font.textWidth( num, fh2::GameFont::Size::SMALL ) ) / 2,
-                               cy + iconH - 2, num, fh2::GameFont::Size::SMALL, fh2::GameFont::Color::WHITE );
+                font.drawText( p, cx + ( iw - font.textWidth( num, fh2::GameFont::Size::SMALL ) ) / 2, cy + iconH - 2,
+                               num, fh2::GameFont::Size::SMALL, fh2::GameFont::Color::WHITE );
             }
         }
         goto done;
@@ -220,8 +227,7 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                         if ( !line.isEmpty() && font.textWidth( candidate, fh2::GameFont::Size::NORMAL ) > w - 8 ) {
                             lines.push_back( line );
                             line = word;
-                        }
-                        else {
+                        } else {
                             line = candidate;
                         }
                     }
@@ -277,21 +283,18 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
             QPainter pp( &panel );
             // TAN palette (engine/pal.cpp tanTable): engraving map color ids.
             static const uint8_t tanTable[256] = {
-                213, 213, 213, 213, 213, 213, 213, 213, 213, 213, 198, 198, 198, 198, 198, 198,
-                198, 198, 198, 198, 198, 198, 198, 200, 201, 203, 204, 206, 207, 208, 209, 210,
-                211, 213, 213, 213, 213, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
-                198, 198, 198, 199, 200, 201, 203, 204, 205, 207, 207, 209, 210, 211, 212, 198,
-                198, 198, 198, 198, 201, 203, 205, 207, 208, 210, 210, 211, 212, 212, 213, 213,
-                213, 213, 213, 213, 213, 198, 198, 198, 199, 201, 203, 204, 206, 207, 208, 209,
-                210, 211, 212, 213, 213, 213, 213, 213, 213, 213, 213, 213, 198, 198, 198, 198,
-                198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 200, 201, 203,
-                204, 206, 207, 198, 198, 198, 198, 198, 198, 198, 198, 198, 200, 201, 203, 204,
-                206, 207, 208, 209, 210, 212, 213, 213, 198, 198, 198, 198, 198, 198, 198, 198,
-                198, 198, 198, 198, 199, 201, 203, 204, 206, 207, 208, 209, 211, 212, 213, 198,
-                198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
-                199, 201, 202, 204, 206, 207, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
-                198, 198, 198, 199, 202, 205, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
-                198, 200, 203, 204, 207, 208, 209, 201, 203, 207, 209, 206, 209, 208, 198, 198,
+                213, 213, 213, 213, 213, 213, 213, 213, 213, 213, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
+                198, 198, 198, 200, 201, 203, 204, 206, 207, 208, 209, 210, 211, 213, 213, 213, 213, 198, 198, 198,
+                198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 199, 200, 201, 203, 204, 205, 207, 207, 209,
+                210, 211, 212, 198, 198, 198, 198, 198, 201, 203, 205, 207, 208, 210, 210, 211, 212, 212, 213, 213,
+                213, 213, 213, 213, 213, 198, 198, 198, 199, 201, 203, 204, 206, 207, 208, 209, 210, 211, 212, 213,
+                213, 213, 213, 213, 213, 213, 213, 213, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198,
+                198, 198, 198, 198, 198, 200, 201, 203, 204, 206, 207, 198, 198, 198, 198, 198, 198, 198, 198, 198,
+                200, 201, 203, 204, 206, 207, 208, 209, 210, 212, 213, 213, 198, 198, 198, 198, 198, 198, 198, 198,
+                198, 198, 198, 198, 199, 201, 203, 204, 206, 207, 208, 209, 211, 212, 213, 198, 198, 198, 198, 198,
+                198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 199, 201, 202, 204, 206, 207, 198, 198,
+                198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 198, 199, 202, 205, 198, 198, 198, 198, 198, 198,
+                198, 198, 198, 198, 198, 200, 203, 204, 207, 208, 209, 201, 203, 207, 209, 206, 209, 208, 198, 198,
                 207, 213, 198, 201, 206, 208, 201, 203, 207, 206, 198, 198, 198, 198, 213, 213,
             };
             const auto engrave = [&]( const QImage & idximg, int dstX, int dstY, bool flipH, bool flipV ) {
@@ -312,17 +315,17 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                 const int x0 = cx - PW / 2, y0 = cy - PW / 2;
                 for ( int py = 0; py < PW; py += 32 ) {
                     for ( int px = 0; px < PW; px += 32 ) {
-                        const int gx = ( x0 + px ) >> 5;
-                        const int gy = ( y0 + py ) >> 5;
+                        const int gx = static_cast<int>( static_cast<uint32_t>( x0 + px ) >> 5 );
+                        const int gy = static_cast<int>( static_cast<uint32_t>( y0 + py ) >> 5 );
                         if ( gx < 0 || gy < 0 || gx >= world.width || gy >= world.height )
                             continue;
                         const fh2::WorldTile & t = world.tiles[static_cast<size_t>( gy ) * world.width + gx];
                         const fh2::IcnSprite & sp = _a.tilSprite( "GROUND32.TIL", t.terrainImageIndex );
                         if ( sp.idx.isNull() )
                             continue;
-                        const int shape = t.terrainFlags & 0x3;
+                        const uint32_t shape = t.terrainFlags & 0x3u;
                         // Mirror like the map does, then engrave.
-                        engrave( sp.idx, px, py, ( shape & 2 ) != 0, ( shape & 1 ) != 0 );
+                        engrave( sp.idx, px, py, ( shape & 2u ) != 0, ( shape & 1u ) != 0 );
                         hasSurface = true;
                     }
                 }
@@ -340,7 +343,7 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                     }
                 }
             }
-            (void)hasSurface;
+            ( void )hasSurface;
         }
         // Now the shaped wooden pieces; the open cells (puzzleBits == '1') stay
         // visible, the closed ones are covered by their piece.
@@ -401,12 +404,13 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
         if ( mapInfo.lossConditionType == 3 && mapInfo.lossConditionParams[0] > 0 )
             loss += QStringLiteral( " (in %1 days)" ).arg( mapInfo.lossConditionParams[0] );
         body( 32, QStringLiteral( "Lose: %1" ).arg( loss ) );
-        body( 56, QStringLiteral( "Difficulty: %1    Players: %2" ).arg( mapInfo.difficulty ).arg( mapInfo.kingdomMax ) );
+        body( 56,
+              QStringLiteral( "Difficulty: %1    Players: %2" ).arg( mapInfo.difficulty ).arg( mapInfo.kingdomMax ) );
         goto done;
     }
 
     body( 40, QStringLiteral( "chip: %1" ).arg( QString::fromStdString( chip ) ) );
-    done:
+done:
     p.end();
     // Text chips: the first line always starts at y = 8, so pin the crop top to
     // 8 - pad. Otherwise the crop would follow the tallest glyph of each chip
@@ -415,13 +419,15 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
     return cropContent( img, textChip ? 4 : -1 );
 }
 
-QImage InfoChips::renderInfo( const fh2::WorldData & world, const fh2::MapInfo & mapInfo, int selectedColor, int colW, const std::set<std::string> & enabledNames ) const
+QImage InfoChips::renderInfo( const fh2::WorldData & world, const fh2::MapInfo & mapInfo, int selectedColor, int colW,
+                              const std::set<std::string> & enabledNames ) const
 {
-    const auto enabled = [&]( const std::string & n ) {
-        return enabledNames.empty() || enabledNames.count( n ) != 0;
-    };
+    const auto enabled = [&]( const std::string & n ) { return enabledNames.empty() || enabledNames.count( n ) != 0; };
     // Top row: resources + victory; bottom row: events + rumors.
-    const struct { const char * left; const char * right; } rows[2] = {
+    const struct {
+        const char * left;
+        const char * right;
+    } rows[2] = {
         { "resources", "victory" },
         { "calendar", "rumors" },
     };
@@ -443,7 +449,8 @@ QImage InfoChips::renderInfo( const fh2::WorldData & world, const fh2::MapInfo &
     const int row1H = std::max( h0( 1, 0 ), h0( 1, 1 ) );
     const bool twoRows = row0H > 0 && row1H > 0;
     constexpr int GX = 14, GY = 14;
-    QImage out( twoCols ? col0W + GX + col1W : col0W + col1W, twoRows ? row0H + GY + row1H : row0H + row1H, QImage::Format_ARGB32 );
+    QImage out( twoCols ? col0W + GX + col1W : col0W + col1W, twoRows ? row0H + GY + row1H : row0H + row1H,
+                QImage::Format_ARGB32 );
     out.fill( Qt::transparent );
     QPainter p( &out );
     const int yR0 = 0;

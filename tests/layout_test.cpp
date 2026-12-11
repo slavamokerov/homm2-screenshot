@@ -10,12 +10,12 @@ namespace {
 
 int failures = 0;
 
-#define CHECK( cond, msg )                                                                                                        \
-    do {                                                                                                                          \
-        if ( !( cond ) ) {                                                                                                        \
-            std::printf( "FAIL: %s\n", msg );                                                                                      \
-            ++failures;                                                                                                           \
-        }                                                                                                                         \
+#define CHECK( cond, msg )                                                                                             \
+    do {                                                                                                               \
+        if ( !( cond ) ) {                                                                                             \
+            std::printf( "FAIL: %s\n", msg );                                                                          \
+            ++failures;                                                                                                \
+        }                                                                                                              \
     } while ( 0 )
 
 void checkInvariants( const layout::LayoutResult & res, const std::string & name )
@@ -28,7 +28,8 @@ void checkInvariants( const layout::LayoutResult & res, const std::string & name
     all.push_back( res.map );
     for ( const auto & [id, rects] : res.blocks ) {
         for ( size_t i = 0; i < rects.size(); ++i ) {
-            CHECK( rects[i].inside( canvas ), ( name + ": block " + id + " #" + std::to_string( i ) + " inside canvas" ).c_str() );
+            CHECK( rects[i].inside( canvas ),
+                   ( name + ": block " + id + " #" + std::to_string( i ) + " inside canvas" ).c_str() );
             for ( size_t j = i + 1; j < rects.size(); ++j )
                 CHECK( !rects[i].intersects( rects[j] ), ( name + ": block " + id + " overlaps itself" ).c_str() );
             all.push_back( rects[i] );
@@ -48,7 +49,8 @@ int main()
 
     // XL (144 tiles) at scale 2 -> map 9216 px.
     {
-        const layout::LayoutResult res = layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts12 );
+        const layout::LayoutResult res =
+            layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts12 );
         checkInvariants( res, "cardushe/map XL" );
         CHECK( res.blocks.at( "castles" ).size() == 12, "cardushe/map XL: 12 castles" );
         CHECK( res.blocks.at( "heroes" ).size() == 8, "cardushe/map XL: 8 heroes" );
@@ -62,7 +64,8 @@ int main()
 
     // Legend priority: the constant-size cards do not change with priority.
     {
-        const layout::LayoutResult res = layout::computeLayout( layout::makePreset( "cardushe", "legend" ), 9216, counts12 );
+        const layout::LayoutResult res =
+            layout::computeLayout( layout::makePreset( "cardushe", "legend" ), 9216, counts12 );
         checkInvariants( res, "cardushe/legend XL" );
         CHECK( res.blocks.at( "castles" )[0].w == 266, "cardushe/legend XL: castle width 266" );
         CHECK( res.blocks.at( "castles" )[0].h == 196, "cardushe/legend XL: castle height 196" );
@@ -70,7 +73,8 @@ int main()
 
     // Few castles: the card keeps its size (not stretched over the whole line).
     {
-        const layout::LayoutResult res = layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts2 );
+        const layout::LayoutResult res =
+            layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts2 );
         checkInvariants( res, "cardushe/map XL 2 castles" );
         CHECK( res.blocks.at( "castles" ).size() == 2, "cardushe XL 2 castles: count" );
         CHECK( res.blocks.at( "castles" )[0].w == 266, "cardushe XL 2 castles: constant 266" );
@@ -78,7 +82,8 @@ int main()
 
     // Medium map (72 tiles) at scale 2 -> 4608 px: cards stay constant (not scaled).
     {
-        const layout::LayoutResult res = layout::computeLayout( layout::makePreset( "cardushe", "map" ), 4608, counts12 );
+        const layout::LayoutResult res =
+            layout::computeLayout( layout::makePreset( "cardushe", "map" ), 4608, counts12 );
         checkInvariants( res, "cardushe/map M" );
         CHECK( res.blocks.at( "castles" )[0].w == 266, "cardushe/map M: castle width 266" );
     }
@@ -86,8 +91,10 @@ int main()
     // Disabled castles: the zone collapses and the map takes the space.
     {
         const std::map<std::string, int> countsNoCastles = { { "heroes", 8 }, { "chips", 6 } };
-        const layout::LayoutResult full = layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts12 );
-        const layout::LayoutResult slim = layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, countsNoCastles );
+        const layout::LayoutResult full =
+            layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, counts12 );
+        const layout::LayoutResult slim =
+            layout::computeLayout( layout::makePreset( "cardushe", "map" ), 9216, countsNoCastles );
         checkInvariants( slim, "cardushe/map XL no castles" );
         CHECK( slim.blocks.count( "castles" ) == 0, "no-castles: zone removed" );
         CHECK( slim.canvasH < full.canvasH, "no-castles: canvas shrinks" );

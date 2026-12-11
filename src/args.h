@@ -5,8 +5,7 @@
 
 namespace fh2poster {
 
-struct Args
-{
+struct Args {
     std::string savePath;
     std::string out = "poster.png";
     std::string fog = "auto";     // auto | color:N | none

@@ -33,8 +33,8 @@ bool hasHomm2Extension( const std::string & path )
                 return false;
         return true;
     };
-    return eq( ext, ".gm1" ) || eq( ext, ".gm2" ) || eq( ext, ".gmc" )
-           || eq( ext, ".gxc" ) || eq( ext, ".gx1" ) || eq( ext, ".gx2" );
+    return eq( ext, ".gm1" ) || eq( ext, ".gm2" ) || eq( ext, ".gmc" ) || eq( ext, ".gxc" ) || eq( ext, ".gx1" ) ||
+           eq( ext, ".gx2" );
 }
 
 bool looksHomm2( const std::vector<uint8_t> & data )
@@ -83,10 +83,7 @@ bool isHomm2Save( const std::string & path )
     return looksHomm2( readFileBytes( path ) );
 }
 
-bool isHomm2SaveBytes( const std::vector<uint8_t> & data )
-{
-    return looksHomm2( data );
-}
+bool isHomm2SaveBytes( const std::vector<uint8_t> & data ) { return looksHomm2( data ); }
 
 bool loadHomm2SaveToSavBytes( const std::string & srcPath, std::vector<uint8_t> & savBytes, std::string & error )
 {
@@ -98,7 +95,8 @@ bool loadHomm2SaveToSavBytes( const std::string & srcPath, std::vector<uint8_t> 
     return convertBytes( data, savBytes, error );
 }
 
-bool loadHomm2SaveToSavBytesFromBytes( const std::vector<uint8_t> & data, std::vector<uint8_t> & savBytes, std::string & error )
+bool loadHomm2SaveToSavBytesFromBytes( const std::vector<uint8_t> & data, std::vector<uint8_t> & savBytes,
+                                       std::string & error )
 {
     return convertBytes( data, savBytes, error );
 }

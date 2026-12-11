@@ -38,85 +38,59 @@ Args parseArgs( int argc, char ** argv )
 
         if ( arg == "--help" || arg == "-h" ) {
             a.showHelp = true;
-        }
-        else if ( arg == "--out" ) {
+        } else if ( arg == "--out" ) {
             a.out = next( "--out" );
-        }
-        else if ( arg == "--fog" ) {
+        } else if ( arg == "--fog" ) {
             a.fog = next( "--fog" );
-        }
-        else if ( arg == "--scale" ) {
+        } else if ( arg == "--scale" ) {
             a.scale = std::atof( next( "--scale" ).c_str() );
-        }
-        else if ( arg == "--dpi" ) {
+        } else if ( arg == "--dpi" ) {
             a.dpi = std::atoi( next( "--dpi" ).c_str() );
-        }
-        else if ( arg == "--layout" ) {
+        } else if ( arg == "--layout" ) {
             a.layout = next( "--layout" );
-        }
-        else if ( arg == "--layout-priority" ) {
+        } else if ( arg == "--layout-priority" ) {
             a.layoutPriority = next( "--layout-priority" );
-        }
-        else if ( arg == "--blocks" ) {
+        } else if ( arg == "--blocks" ) {
             a.blocks = next( "--blocks" );
-        }
-        else if ( arg == "--chips" ) {
+        } else if ( arg == "--chips" ) {
             a.chips = next( "--chips" );
-        }
-        else if ( arg == "--routes" ) {
+        } else if ( arg == "--routes" ) {
             a.routes = next( "--routes" );
-        }
-        else if ( arg == "--data-dir" ) {
+        } else if ( arg == "--data-dir" ) {
             a.dataDir = next( "--data-dir" );
-        }
-        else if ( arg == "--no-castles" ) {
+        } else if ( arg == "--no-castles" ) {
             a.castlesOverride = 0;
-        }
-        else if ( arg == "--no-heroes" ) {
+        } else if ( arg == "--no-heroes" ) {
             a.heroesOverride = 0;
-        }
-        else if ( arg == "--castles" ) {
+        } else if ( arg == "--castles" ) {
             a.castlesOverride = std::atoi( next( "--castles" ).c_str() );
-        }
-        else if ( arg == "--heroes" ) {
+        } else if ( arg == "--heroes" ) {
             a.heroesOverride = std::atoi( next( "--heroes" ).c_str() );
-        }
-        else if ( arg == "--crop" ) {
+        } else if ( arg == "--crop" ) {
             // x,y,w,h in tiles
             const std::string v = next( "--crop" );
             std::sscanf( v.c_str(), "%d,%d,%d,%d", &a.crop[0], &a.crop[1], &a.crop[2], &a.crop[3] );
-        }
-        else if ( arg == "--castle" ) {
+        } else if ( arg == "--castle" ) {
             a.castleIndex = std::atoi( next( "--castle" ).c_str() );
-        }
-        else if ( arg == "--icn" ) {
+        } else if ( arg == "--icn" ) {
             a.icnDump = next( "--icn" );
-        }
-        else if ( arg == "--icnsheet" ) {
+        } else if ( arg == "--icnsheet" ) {
             a.icnSheet = next( "--icnsheet" );
-        }
-        else if ( arg == "--hero" ) {
+        } else if ( arg == "--hero" ) {
             a.heroId = std::atoi( next( "--hero" ).c_str() );
-        }
-        else if ( arg == "--chip" ) {
+        } else if ( arg == "--chip" ) {
             a.chipDump = next( "--chip" );
-        }
-        else if ( arg == "--dump-layout" ) {
+        } else if ( arg == "--dump-layout" ) {
             a.dumpLayout = next( "--dump-layout" );
-        }
-        else if ( arg == "--debug-map" ) {
+        } else if ( arg == "--debug-map" ) {
             a.debugMap = true;
-        }
-        else if ( arg == "--quiet" ) {
+        } else if ( arg == "--quiet" ) {
             a.quiet = true;
-        }
-        else if ( !arg.empty() && arg[0] == '-' ) {
+        } else if ( !arg.empty() && arg[0] == '-' ) {
             a.error = "unknown option: " + arg;
-        }
-        else if ( a.savePath.empty() ) {
+        } else if ( a.savePath.empty() ) {
             a.savePath = arg;
-        }
-        else {
+        } else {
             a.error = "unexpected argument: " + arg;
         }
 

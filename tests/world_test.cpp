@@ -10,12 +10,12 @@ namespace {
 
 int failures = 0;
 
-#define CHECK( cond, msg )                                                                                                        \
-    do {                                                                                                                          \
-        if ( !( cond ) ) {                                                                                                        \
-            std::printf( "FAIL: %s\n", msg );                                                                                      \
-            ++failures;                                                                                                           \
-        }                                                                                                                         \
+#define CHECK( cond, msg )                                                                                             \
+    do {                                                                                                               \
+        if ( !( cond ) ) {                                                                                             \
+            std::printf( "FAIL: %s\n", msg );                                                                          \
+            ++failures;                                                                                                \
+        }                                                                                                              \
     } while ( 0 )
 
 void checkSave( const std::string & path )
@@ -52,7 +52,8 @@ void checkSave( const std::string & path )
                 }
             }
             if ( ref )
-                CHECK( ref->name == h.name, ( "hero " + std::to_string( h.id ) + " name matches the reference scan" ).c_str() );
+                CHECK( ref->name == h.name,
+                       ( "hero " + std::to_string( h.id ) + " name matches the reference scan" ).c_str() );
         }
 
         // Kingdoms reference castles by tile index (VecCastles stores GetIndex()).
@@ -77,14 +78,15 @@ void checkSave( const std::string & path )
 
         // Castle owners: the color must be a known player color bitmask.
         for ( const fh2::WorldCastle & c : w.castles )
-            CHECK( c.color == 0 || c.color == 1 || c.color == 2 || c.color == 4 || c.color == 8 || c.color == 16 || c.color == 32,
+            CHECK( c.color == 0 || c.color == 1 || c.color == 2 || c.color == 4 || c.color == 8 || c.color == 16 ||
+                       c.color == 32,
                    "castle color is a valid bitmask" );
 
-        std::printf( "  map %dx%d, tiles %zu, heroes %zu (active %d, routed %d), castles %zu, kingdoms %zu, events %zu, rumors %zu, day %u/%u/%u\n",
-                     w.width, w.height, w.tiles.size(), w.heroes.size(), active, routed, w.castles.size(), w.kingdoms.size(), w.events.size(),
-                     w.rumors.size(), w.day, w.week, w.month );
-    }
-    catch ( const std::exception & e ) {
+        std::printf( "  map %dx%d, tiles %zu, heroes %zu (active %d, routed %d), castles %zu, kingdoms %zu, events "
+                     "%zu, rumors %zu, day %u/%u/%u\n",
+                     w.width, w.height, w.tiles.size(), w.heroes.size(), active, routed, w.castles.size(),
+                     w.kingdoms.size(), w.events.size(), w.rumors.size(), w.day, w.week, w.month );
+    } catch ( const std::exception & e ) {
         std::printf( "FAIL: %s: %s\n", path.c_str(), e.what() );
         ++failures;
     }

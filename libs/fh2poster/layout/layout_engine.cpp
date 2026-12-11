@@ -7,8 +7,7 @@ namespace layout {
 
 namespace {
 
-struct GridPick
-{
+struct GridPick {
     int k = 0;       // grid columns
     int rows = 0;
     int w = 0;       // element width (fallback; per-element widths override)
@@ -21,8 +20,8 @@ struct GridPick
 // Picks the fixed-size grid. Each card keeps its own width/height (from
 // fixedWList/fixedHList or the fixedW/fixedH defaults); with per-element widths
 // the cards pack a single column, otherwise columns are chosen to fill the zone.
-GridPick pickFixed( const GridParams & g, int count, int zoneLen, int maxExtent, bool horizontal, std::vector<std::string> & warnings,
-                    const std::string & zoneId, int scale )
+GridPick pickFixed( const GridParams & g, int count, int zoneLen, int maxExtent, bool horizontal,
+                    std::vector<std::string> & warnings, const std::string & zoneId, int scale )
 {
     GridPick best;
     const int pad2 = g.padding * 2;
@@ -55,8 +54,7 @@ GridPick pickFixed( const GridParams & g, int count, int zoneLen, int maxExtent,
     int k = 0;
     if ( perW ) {
         k = 1; // one column of independently-sized cards
-    }
-    else {
+    } else {
         for ( int kk = 1; kk <= count; ++kk ) {
             const int need = kk * w + ( kk - 1 ) * g.gap + pad2;
             if ( need <= zoneLen )
@@ -104,8 +102,8 @@ GridPick pickFixed( const GridParams & g, int count, int zoneLen, int maxExtent,
 // Picks the grid maximizing the element width.
 // horizontal: the grid fills rows along the zone thickness; the thickness is capped by maxZoneFrac.
 // vertical: the grid fills columns; its height must fit into maxExtent (the available stack space).
-GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, bool horizontal, std::vector<std::string> & warnings,
-                   const std::string & zoneId, int scale = 1 )
+GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, bool horizontal,
+                   std::vector<std::string> & warnings, const std::string & zoneId, int scale = 1 )
 {
     GridPick best;
     const int pad2 = g.padding * 2;
@@ -137,8 +135,7 @@ GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, 
             // The cap limits the grid content itself; zone padding adds on top of it.
             if ( cap > 0 && extent - pad2 > cap )
                 continue;
-        }
-        else if ( extent > maxExtent ) {
+        } else if ( extent > maxExtent ) {
             h = ( maxExtent - pad2 - ( rows - 1 ) * g.gap ) / rows;
             if ( h <= 0 )
                 continue;
@@ -187,8 +184,8 @@ GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, 
             extent = rows * h + ( rows - 1 ) * g.gap + pad2;
         }
         if ( g.floorW > 0 )
-            warnings.push_back( "zone '" + zoneId + "': elements are smaller than the readable minimum (" + std::to_string( g.floorW )
-                                + " px); reduce the map scale or the element count" );
+            warnings.push_back( "zone '" + zoneId + "': elements are smaller than the readable minimum (" +
+                                std::to_string( g.floorW ) + " px); reduce the map scale or the element count" );
         best = GridPick{ k, rows, w, h, extent };
     }
 
@@ -205,8 +202,7 @@ LayoutResult computeLayout( const LayoutParams & params, int mapPx, const std::m
         return res;
     }
 
-    struct ZoneGeom
-    {
+    struct ZoneGeom {
         ZoneDef def;
         int count = 0;
         int thick = 0; // zone thickness (with padding, without the inter-zone gap)
@@ -220,18 +216,17 @@ LayoutResult computeLayout( const LayoutParams & params, int mapPx, const std::m
         const auto it = counts.find( z.id );
         zg.count = ( it != counts.end() ) ? it->second : 0;
         if ( z.single ) {
-            zg.thick = ( z.singleFixedH > 0 ) ? z.singleFixedH * params.scale
-                                              : std::max( 1, static_cast<int>( std::lround( mapPx * z.singleAspect ) ) );
-        }
-        else if ( zg.count > 0 ) {
+            zg.thick = ( z.singleFixedH > 0 )
+                           ? z.singleFixedH * params.scale
+                           : std::max( 1, static_cast<int>( std::lround( mapPx * z.singleAspect ) ) );
+        } else if ( zg.count > 0 ) {
             const bool horizontal = ( z.side == Side::TOP || z.side == Side::BOTTOM );
             // Vertical zones are picked later, when the side width is known.
             if ( horizontal ) {
                 zg.pick = pickGrid( z.grid, zg.count, mapPx, 0, true, res.warnings, z.id, params.scale );
                 zg.thick = zg.pick.content;
             }
-        }
-        else {
+        } else {
             continue; // disabled or empty zone
         }
         switch ( z.side ) {
@@ -291,7 +286,7 @@ LayoutResult computeLayout( const LayoutParams & params, int mapPx, const std::m
             zg.pick = pickGrid( zg.def.grid, zg.count, zoneLen, avail, false, res.warnings, zg.def.id, params.scale );
             avail -= zg.pick.content + zgap;
         }
-        (void)zoneX;
+        ( void )zoneX;
     };
     pickStack( leftZones, leftW, 0 );
     pickStack( rightZones, rightW, 0 );
@@ -477,7 +472,8 @@ LayoutResult computeCartoucheLayout( const CartoucheInput & in )
             continue;
         const int heroPer = fitPerRow( in.heroCard.w );
         const int castlePer = fitPerRow( in.castleCard.w );
-        const int groupW = std::max( rowWidth( g.heroCount, in.heroCard.w ), rowWidth( g.castleCount, in.castleCard.w ) );
+        const int groupW =
+            std::max( rowWidth( g.heroCount, in.heroCard.w ), rowWidth( g.castleCount, in.castleCard.w ) );
         const int gh = std::max( 34, in.heroCard.h / 4 );
         const int gx = contentX;
 
@@ -491,7 +487,8 @@ LayoutResult computeCartoucheLayout( const CartoucheInput & in )
         while ( placed < g.heroCount ) {
             const int inRow = std::min( heroPer, g.heroCount - placed );
             for ( int i = 0; i < inRow; ++i ) {
-                res.blocks["heroes"].push_back( Rect{ gx + i * ( in.heroCard.w + in.cardGap ), yy, in.heroCard.w, in.heroCard.h } );
+                res.blocks["heroes"].push_back(
+                    Rect{ gx + i * ( in.heroCard.w + in.cardGap ), yy, in.heroCard.w, in.heroCard.h } );
             }
             placed += inRow;
             yy += in.heroCard.h + in.cardGap;
@@ -502,7 +499,8 @@ LayoutResult computeCartoucheLayout( const CartoucheInput & in )
         while ( placed < g.castleCount ) {
             const int inRow = std::min( castlePer, g.castleCount - placed );
             for ( int i = 0; i < inRow; ++i ) {
-                res.blocks["castles"].push_back( Rect{ gx + i * ( in.castleCard.w + in.cardGap ), yy, in.castleCard.w, in.castleCard.h } );
+                res.blocks["castles"].push_back(
+                    Rect{ gx + i * ( in.castleCard.w + in.cardGap ), yy, in.castleCard.w, in.castleCard.h } );
             }
             placed += inRow;
             yy += in.castleCard.h + in.cardGap;

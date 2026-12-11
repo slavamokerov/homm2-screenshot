@@ -12,7 +12,7 @@ namespace {
 constexpr int TILE = 32;
 
 // Direction bit masks (fheroes2 Direction).
-enum Dir : uint16_t {
+enum Dir : uint32_t {
     DIR_TOP_LEFT = 0x0001,
     DIR_TOP = 0x0002,
     DIR_TOP_RIGHT = 0x0004,
@@ -24,15 +24,15 @@ enum Dir : uint16_t {
     DIR_CENTER = 0x0100
 };
 
-constexpr uint16_t DIR_TOP_ROW = DIR_TOP_LEFT | DIR_TOP | DIR_TOP_RIGHT;
-constexpr uint16_t DIR_BOTTOM_ROW = DIR_BOTTOM_LEFT | DIR_BOTTOM | DIR_BOTTOM_RIGHT;
-constexpr uint16_t DIR_CENTER_ROW = DIR_LEFT | DIR_CENTER | DIR_RIGHT;
-constexpr uint16_t DIR_CENTER_COL = DIR_TOP | DIR_CENTER | DIR_BOTTOM;
-constexpr uint16_t DIR_ALL = DIR_TOP_ROW | DIR_BOTTOM_ROW | DIR_CENTER_ROW;
-constexpr uint16_t DIR_TOP_RIGHT_CORNER = DIR_TOP | DIR_TOP_RIGHT | DIR_RIGHT;
-constexpr uint16_t DIR_TOP_LEFT_CORNER = DIR_TOP | DIR_TOP_LEFT | DIR_LEFT;
-constexpr uint16_t DIR_BOTTOM_RIGHT_CORNER = DIR_BOTTOM | DIR_BOTTOM_RIGHT | DIR_RIGHT;
-constexpr uint16_t DIR_BOTTOM_LEFT_CORNER = DIR_BOTTOM | DIR_BOTTOM_LEFT | DIR_LEFT;
+constexpr uint32_t DIR_TOP_ROW = DIR_TOP_LEFT | DIR_TOP | DIR_TOP_RIGHT;
+constexpr uint32_t DIR_BOTTOM_ROW = DIR_BOTTOM_LEFT | DIR_BOTTOM | DIR_BOTTOM_RIGHT;
+constexpr uint32_t DIR_CENTER_ROW = DIR_LEFT | DIR_CENTER | DIR_RIGHT;
+constexpr uint32_t DIR_CENTER_COL = DIR_TOP | DIR_CENTER | DIR_BOTTOM;
+constexpr uint32_t DIR_ALL = DIR_TOP_ROW | DIR_BOTTOM_ROW | DIR_CENTER_ROW;
+constexpr uint32_t DIR_TOP_RIGHT_CORNER = DIR_TOP | DIR_TOP_RIGHT | DIR_RIGHT;
+constexpr uint32_t DIR_TOP_LEFT_CORNER = DIR_TOP | DIR_TOP_LEFT | DIR_LEFT;
+constexpr uint32_t DIR_BOTTOM_RIGHT_CORNER = DIR_BOTTOM | DIR_BOTTOM_RIGHT | DIR_RIGHT;
+constexpr uint32_t DIR_BOTTOM_LEFT_CORNER = DIR_BOTTOM | DIR_BOTTOM_LEFT | DIR_LEFT;
 
 // Object types.
 enum Obj : uint16_t {
@@ -51,11 +51,7 @@ enum Obj : uint16_t {
 };
 
 // Spell ids (metadata[2] of a mine tile): haunted mine and the mine guardians.
-enum MineSpell : uint32_t {
-    SPELL_HAUNT = 61,
-    SPELL_SETGUARDIAN = 62,
-    SPELL_SETWGUARDIAN = 65
-};
+enum MineSpell : uint32_t { SPELL_HAUNT = 61, SPELL_SETGUARDIAN = 62, SPELL_SETWGUARDIAN = 65 };
 
 constexpr uint32_t HERO_ENABLE_MOVE = 0x00000002;
 
@@ -63,26 +59,26 @@ constexpr uint32_t HERO_ENABLE_MOVE = 0x00000002;
 const char * icnFileName( int icnType )
 {
     static const char * names[] = {
-        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, // 0-5
+        nullptr,        nullptr,        nullptr,        nullptr,        nullptr,        nullptr, // 0-5
         "BOAT32.ICN",                                         // 6
-        nullptr, nullptr, nullptr,                            // 7-9
+        nullptr,        nullptr,        nullptr,                            // 7-9
         "OBJNHAUN.ICN",                                       // 10
         "OBJNARTI.ICN",                                       // 11
         nullptr,                                              // 12 MONS32 (special)
         nullptr,                                              // 13
         "FLAG32.ICN",                                         // 14
-        nullptr, nullptr, nullptr, nullptr, nullptr,          // 15-19
+        nullptr,        nullptr,        nullptr,        nullptr,        nullptr,          // 15-19
         nullptr,                                              // 20 MINIMON (special)
         nullptr,                                              // 21 MINIHERO (editor)
-        "MTNSNOW.ICN", "MTNSWMP.ICN", "MTNLAVA.ICN", "MTNDSRT.ICN", "MTNDIRT.ICN", "MTNMULT.ICN", // 22-27
+        "MTNSNOW.ICN",  "MTNSWMP.ICN",  "MTNLAVA.ICN",  "MTNDSRT.ICN",  "MTNDIRT.ICN",  "MTNMULT.ICN", // 22-27
         nullptr,                                              // 28
-        "EXTRAOVR.ICN", "ROAD.ICN", "MTNCRCK.ICN", "MTNGRAS.ICN", "TREJNGL.ICN", "TREEVIL.ICN", // 29-34
+        "EXTRAOVR.ICN", "ROAD.ICN",     "MTNCRCK.ICN",  "MTNGRAS.ICN",  "TREJNGL.ICN",  "TREEVIL.ICN", // 29-34
         "OBJNTOWN.ICN", "OBJNTWBA.ICN", "OBJNTWSH.ICN", "OBJNTWRD.ICN", "OBJNXTRA.ICN", "OBJNWAT2.ICN", // 35-40
-        "OBJNMUL2.ICN", "TRESNOW.ICN", "TREFIR.ICN", "TREFALL.ICN", "STREAM.ICN", "OBJNRSRC.ICN", // 41-46
+        "OBJNMUL2.ICN", "TRESNOW.ICN",  "TREFIR.ICN",   "TREFALL.ICN",  "STREAM.ICN",   "OBJNRSRC.ICN", // 41-46
         nullptr,                                              // 47
-        "OBJNGRA2.ICN", "TREDECI.ICN", "OBJNWATR.ICN", "OBJNGRAS.ICN", "OBJNSNOW.ICN", "OBJNSWMP.ICN", // 48-53
+        "OBJNGRA2.ICN", "TREDECI.ICN",  "OBJNWATR.ICN", "OBJNGRAS.ICN", "OBJNSNOW.ICN", "OBJNSWMP.ICN", // 48-53
         "OBJNLAVA.ICN", "OBJNDSRT.ICN", "OBJNDIRT.ICN", "OBJNCRCK.ICN", "OBJNLAV3.ICN", "OBJNMULT.ICN", // 54-59
-        "OBJNLAV2.ICN", "X_LOC1.ICN", "X_LOC2.ICN", "X_LOC3.ICN" // 60-63
+        "OBJNLAV2.ICN", "X_LOC1.ICN",   "X_LOC2.ICN",   "X_LOC3.ICN" // 60-63
     };
     if ( icnType < 0 || icnType >= static_cast<int>( sizeof( names ) / sizeof( names[0] ) ) )
         return nullptr;
@@ -91,8 +87,9 @@ const char * icnFileName( int icnType )
 
 bool isRandomMonsterType( uint16_t objectType )
 {
-    return objectType == OBJ_RANDOM_MONSTER || objectType == OBJ_RANDOM_MONSTER_WEAK || objectType == OBJ_RANDOM_MONSTER_MEDIUM
-           || objectType == OBJ_RANDOM_MONSTER_STRONG || objectType == OBJ_RANDOM_MONSTER_VERY_STRONG;
+    return objectType == OBJ_RANDOM_MONSTER || objectType == OBJ_RANDOM_MONSTER_WEAK ||
+           objectType == OBJ_RANDOM_MONSTER_MEDIUM || objectType == OBJ_RANDOM_MONSTER_STRONG ||
+           objectType == OBJ_RANDOM_MONSTER_VERY_STRONG;
 }
 
 // Object parts that animate in place (an animated object's base frame + its
@@ -110,32 +107,22 @@ bool animates( uint8_t icnType, uint8_t icnIndex )
     // Animated object parts (icnType -> set of icnIndex) ported from the engine's
     // object-part table (map_object_info.cpp), where animationFrames > 0.
     static const std::pair<uint8_t, uint8_t> animated[] = {
-        { 41, 19 }, { 41, 27 }, { 41, 61 }, { 41, 83 }, { 41, 90 }, { 41, 98 },
-        { 41, 105 }, { 41, 129 }, { 41, 166 }, { 41, 173 }, { 41, 180 }, { 41, 190 },
-        { 41, 241 },
-        { 48, 23 }, { 48, 27 }, { 48, 31 }, { 48, 35 }, { 48, 39 }, { 48, 43 },
-        { 48, 47 }, { 48, 51 }, { 48, 55 }, { 48, 59 }, { 48, 63 }, { 48, 70 },
-        { 48, 77 }, { 48, 84 }, { 48, 93 }, { 48, 100 }, { 48, 107 }, { 48, 114 },
-        { 52, 96 }, { 52, 100 }, { 52, 104 }, { 52, 108 }, { 52, 112 }, { 52, 116 },
-        { 52, 120 }, { 52, 124 }, { 52, 128 }, { 52, 132 }, { 52, 151 }, { 52, 162 },
-        { 52, 169 }, { 52, 177 }, { 52, 184 },
-        { 53, 0 }, { 53, 7 }, { 53, 14 }, { 53, 22 }, { 53, 34 }, { 53, 43 },
-        { 53, 51 }, { 53, 58 }, { 53, 67 }, { 53, 74 },
-        { 54, 78 }, { 54, 88 }, { 54, 98 },
-        { 56, 153 }, { 56, 157 }, { 56, 161 }, { 56, 165 }, { 56, 169 }, { 56, 173 },
-        { 56, 177 }, { 56, 181 }, { 56, 185 }, { 56, 189 },
-        { 57, 80 }, { 57, 91 }, { 57, 102 }, { 57, 113 }, { 57, 124 }, { 57, 137 },
-        { 57, 148 }, { 57, 159 }, { 57, 170 }, { 57, 190 }, { 57, 202 },
-        { 58, 0 }, { 58, 15 }, { 58, 30 }, { 58, 45 }, { 58, 60 }, { 58, 75 },
-        { 58, 90 }, { 58, 105 }, { 58, 120 }, { 58, 135 }, { 58, 150 }, { 58, 165 },
-        { 58, 180 }, { 58, 195 }, { 58, 210 }, { 58, 225 },
-        { 59, 5 }, { 59, 15 }, { 59, 25 }, { 59, 36 }, { 59, 45 }, { 59, 90 },
-        { 59, 97 }, { 59, 104 },
-        { 60, 0 }, { 60, 7 }, { 60, 14 }, { 60, 21 }, { 60, 33 }, { 60, 44 },
-        { 60, 55 }, { 60, 67 },
-        { 61, 4 }, { 61, 13 }, { 61, 22 }, { 61, 31 }, { 61, 40 }, { 61, 50 },
-        { 61, 59 }, { 61, 85 }, { 61, 94 }, { 61, 103 },
-        { 63, 0 }, { 63, 10 }, { 63, 20 }, { 63, 32 }, { 63, 41 }, { 63, 50 },
+        { 41, 19 },  { 41, 27 },  { 41, 61 },  { 41, 83 },  { 41, 90 },  { 41, 98 },  { 41, 105 }, { 41, 129 },
+        { 41, 166 }, { 41, 173 }, { 41, 180 }, { 41, 190 }, { 41, 241 }, { 48, 23 },  { 48, 27 },  { 48, 31 },
+        { 48, 35 },  { 48, 39 },  { 48, 43 },  { 48, 47 },  { 48, 51 },  { 48, 55 },  { 48, 59 },  { 48, 63 },
+        { 48, 70 },  { 48, 77 },  { 48, 84 },  { 48, 93 },  { 48, 100 }, { 48, 107 }, { 48, 114 }, { 52, 96 },
+        { 52, 100 }, { 52, 104 }, { 52, 108 }, { 52, 112 }, { 52, 116 }, { 52, 120 }, { 52, 124 }, { 52, 128 },
+        { 52, 132 }, { 52, 151 }, { 52, 162 }, { 52, 169 }, { 52, 177 }, { 52, 184 }, { 53, 0 },   { 53, 7 },
+        { 53, 14 },  { 53, 22 },  { 53, 34 },  { 53, 43 },  { 53, 51 },  { 53, 58 },  { 53, 67 },  { 53, 74 },
+        { 54, 78 },  { 54, 88 },  { 54, 98 },  { 56, 153 }, { 56, 157 }, { 56, 161 }, { 56, 165 }, { 56, 169 },
+        { 56, 173 }, { 56, 177 }, { 56, 181 }, { 56, 185 }, { 56, 189 }, { 57, 80 },  { 57, 91 },  { 57, 102 },
+        { 57, 113 }, { 57, 124 }, { 57, 137 }, { 57, 148 }, { 57, 159 }, { 57, 170 }, { 57, 190 }, { 57, 202 },
+        { 58, 0 },   { 58, 15 },  { 58, 30 },  { 58, 45 },  { 58, 60 },  { 58, 75 },  { 58, 90 },  { 58, 105 },
+        { 58, 120 }, { 58, 135 }, { 58, 150 }, { 58, 165 }, { 58, 180 }, { 58, 195 }, { 58, 210 }, { 58, 225 },
+        { 59, 5 },   { 59, 15 },  { 59, 25 },  { 59, 36 },  { 59, 45 },  { 59, 90 },  { 59, 97 },  { 59, 104 },
+        { 60, 0 },   { 60, 7 },   { 60, 14 },  { 60, 21 },  { 60, 33 },  { 60, 44 },  { 60, 55 },  { 60, 67 },
+        { 61, 4 },   { 61, 13 },  { 61, 22 },  { 61, 31 },  { 61, 40 },  { 61, 50 },  { 61, 59 },  { 61, 85 },
+        { 61, 94 },  { 61, 103 }, { 63, 0 },   { 63, 10 },  { 63, 20 },  { 63, 32 },  { 63, 41 },  { 63, 50 },
     };
     for ( const auto & e : animated ) {
         if ( e.first == icnType && e.second == icnIndex )
@@ -147,8 +134,7 @@ bool animates( uint8_t icnType, uint8_t icnIndex )
 // Composites two frames of one sprite (e.g. a monster's base frame + its
 // animated overlay frame) positioned by their own offsets, like the engine
 // draws the base and the animation frame on top of each other.
-struct CompositedSprite
-{
+struct CompositedSprite {
     QImage image;
     int ox = 0, oy = 0;
 };
@@ -337,7 +323,7 @@ int routeIndex( int from, int to, int cost )
         case DIR_BOTTOM_RIGHT: delta = 3; break;
         case DIR_BOTTOM: delta = 4; break;
         case DIR_BOTTOM_LEFT: delta = 13; break;
-        case DIR_LEFT: delta =22; break;
+        case DIR_LEFT: delta = 22; break;
         case DIR_TOP_LEFT: delta = 23; break;
         case DIR_TOP: delta = 16; break;
         case DIR_RIGHT: delta = 2; break;
@@ -368,8 +354,7 @@ int routeIndex( int from, int to, int cost )
         default: break;
         }
         break;
-    default:
-        break;
+    default: break;
     }
 
     if ( delta < 0 )
@@ -393,8 +378,7 @@ void fogBorderIndex( uint16_t fogDirection, int tileIndex, int & index, bool & r
     else if ( has( DIR_LEFT ) && !( fogDirection & ( DIR_TOP | DIR_BOTTOM | DIR_RIGHT ) ) ) {
         index = 7;
         revert = true;
-    }
-    else if ( has( DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_LEFT | DIR_RIGHT ) ) )
+    } else if ( has( DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_LEFT | DIR_RIGHT ) ) )
         index = 8;
     else if ( has( DIR_CENTER_COL ) && !( fogDirection & ( DIR_LEFT | DIR_RIGHT ) ) )
         index = 9;
@@ -405,26 +389,22 @@ void fogBorderIndex( uint16_t fogDirection, int tileIndex, int & index, bool & r
     else if ( fogDirection == ( DIR_ALL & ~DIR_TOP_LEFT ) ) {
         index = 15;
         revert = true;
-    }
-    else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_RIGHT ) )
+    } else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_RIGHT ) )
         index = 22;
     else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_LEFT ) ) {
         index = 22;
         revert = true;
-    }
-    else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT ) ) )
+    } else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT ) ) )
         index = 16;
     else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_LEFT | DIR_BOTTOM_LEFT ) ) ) {
         index = 16;
         revert = true;
-    }
-    else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_RIGHT | DIR_BOTTOM_LEFT ) ) )
+    } else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_RIGHT | DIR_BOTTOM_LEFT ) ) )
         index = 17;
     else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_LEFT | DIR_BOTTOM_RIGHT ) ) ) {
         index = 17;
         revert = true;
-    }
-    else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_LEFT | DIR_TOP_RIGHT ) ) )
+    } else if ( fogDirection == ( DIR_ALL & ~( DIR_TOP_LEFT | DIR_TOP_RIGHT ) ) )
         index = 18;
     else if ( fogDirection == ( DIR_ALL & ~( DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT ) ) )
         index = 23;
@@ -433,88 +413,81 @@ void fogBorderIndex( uint16_t fogDirection, int tileIndex, int & index, bool & r
     else if ( fogDirection == ( DIR_ALL & ~DIR_TOP_LEFT_CORNER ) ) {
         index = 13;
         revert = true;
-    }
-    else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_RIGHT_CORNER ) )
+    } else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_RIGHT_CORNER ) )
         index = 14;
     else if ( fogDirection == ( DIR_ALL & ~DIR_BOTTOM_LEFT_CORNER ) ) {
         index = 14;
         revert = true;
-    }
-    else if ( has( DIR_LEFT | DIR_BOTTOM_LEFT | DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_RIGHT ) ) )
+    } else if ( has( DIR_LEFT | DIR_BOTTOM_LEFT | DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_RIGHT ) ) )
         index = 11;
     else if ( has( DIR_RIGHT | DIR_BOTTOM_RIGHT | DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_LEFT ) ) ) {
         index = 11;
         revert = true;
-    }
-    else if ( has( DIR_LEFT | DIR_TOP_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_RIGHT ) ) )
+    } else if ( has( DIR_LEFT | DIR_TOP_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_RIGHT ) ) )
         index = 12;
     else if ( has( DIR_RIGHT | DIR_TOP_RIGHT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_LEFT ) ) ) {
         index = 12;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_TOP_LEFT )
-              && !( fogDirection & ( DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT | DIR_TOP_RIGHT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_TOP_LEFT ) &&
+                !( fogDirection & ( DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT | DIR_TOP_RIGHT ) ) )
         index = 19;
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_TOP_RIGHT )
-              && !( fogDirection & ( DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT | DIR_TOP_LEFT ) ) ) {
+    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_TOP_RIGHT ) &&
+              !( fogDirection & ( DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT | DIR_TOP_LEFT ) ) ) {
         index = 19;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_BOTTOM_LEFT )
-              && !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT | DIR_TOP_LEFT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_BOTTOM_LEFT ) &&
+                !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT | DIR_TOP_LEFT ) ) )
         index = 20;
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_BOTTOM_RIGHT )
-              && !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_LEFT | DIR_TOP_LEFT ) ) ) {
+    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP | DIR_BOTTOM_RIGHT ) &&
+              !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_LEFT | DIR_TOP_LEFT ) ) ) {
         index = 20;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP ) && !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT | DIR_BOTTOM_LEFT | DIR_TOP_LEFT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_TOP ) &&
+                !( fogDirection & ( DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT | DIR_BOTTOM_LEFT | DIR_TOP_LEFT ) ) )
         index = 21;
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_BOTTOM_LEFT ) && !( fogDirection & ( DIR_TOP | DIR_BOTTOM_RIGHT ) ) )
+    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_BOTTOM_LEFT ) &&
+              !( fogDirection & ( DIR_TOP | DIR_BOTTOM_RIGHT ) ) )
         index = 24;
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_BOTTOM_RIGHT ) && !( fogDirection & ( DIR_TOP | DIR_BOTTOM_LEFT ) ) ) {
+    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM | DIR_BOTTOM_RIGHT ) &&
+              !( fogDirection & ( DIR_TOP | DIR_BOTTOM_LEFT ) ) ) {
         index = 24;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_COL | DIR_LEFT | DIR_TOP_LEFT ) && !( fogDirection & ( DIR_RIGHT | DIR_BOTTOM_LEFT ) ) )
+    } else if ( has( DIR_CENTER_COL | DIR_LEFT | DIR_TOP_LEFT ) && !( fogDirection & ( DIR_RIGHT | DIR_BOTTOM_LEFT ) ) )
         index = 25;
-    else if ( has( DIR_CENTER_COL | DIR_RIGHT | DIR_TOP_RIGHT ) && !( fogDirection & ( DIR_LEFT | DIR_BOTTOM_RIGHT ) ) ) {
+    else if ( has( DIR_CENTER_COL | DIR_RIGHT | DIR_TOP_RIGHT ) &&
+              !( fogDirection & ( DIR_LEFT | DIR_BOTTOM_RIGHT ) ) ) {
         index = 25;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_COL | DIR_BOTTOM_LEFT | DIR_LEFT ) && !( fogDirection & ( DIR_RIGHT | DIR_TOP_LEFT ) ) )
+    } else if ( has( DIR_CENTER_COL | DIR_BOTTOM_LEFT | DIR_LEFT ) && !( fogDirection & ( DIR_RIGHT | DIR_TOP_LEFT ) ) )
         index = 26;
-    else if ( has( DIR_CENTER_COL | DIR_BOTTOM_RIGHT | DIR_RIGHT ) && !( fogDirection & ( DIR_LEFT | DIR_TOP_LEFT ) ) ) {
+    else if ( has( DIR_CENTER_COL | DIR_BOTTOM_RIGHT | DIR_RIGHT ) &&
+              !( fogDirection & ( DIR_LEFT | DIR_TOP_LEFT ) ) ) {
         index = 26;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_TOP_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_TOP_RIGHT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_TOP_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_TOP_RIGHT ) ) )
         index = 30;
     else if ( has( DIR_CENTER_ROW | DIR_TOP_RIGHT | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_TOP_LEFT ) ) ) {
         index = 30;
         revert = true;
-    }
-    else if ( has( DIR_BOTTOM | DIR_LEFT ) && !( fogDirection & ( DIR_TOP | DIR_RIGHT | DIR_BOTTOM_LEFT ) ) )
+    } else if ( has( DIR_BOTTOM | DIR_LEFT ) && !( fogDirection & ( DIR_TOP | DIR_RIGHT | DIR_BOTTOM_LEFT ) ) )
         index = 27;
     else if ( has( DIR_BOTTOM | DIR_RIGHT ) && !( fogDirection & ( DIR_TOP | DIR_LEFT | DIR_BOTTOM_RIGHT ) ) ) {
         index = 27;
         revert = true;
-    }
-    else if ( has( DIR_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_TOP_LEFT | DIR_RIGHT | DIR_BOTTOM ) ) )
+    } else if ( has( DIR_LEFT | DIR_TOP ) && !( fogDirection & ( DIR_TOP_LEFT | DIR_RIGHT | DIR_BOTTOM ) ) )
         index = 28;
     else if ( has( DIR_RIGHT | DIR_TOP ) && !( fogDirection & ( DIR_TOP_RIGHT | DIR_LEFT | DIR_BOTTOM ) ) ) {
         index = 28;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_TOP_LEFT | DIR_TOP_RIGHT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_TOP ) && !( fogDirection & ( DIR_BOTTOM | DIR_TOP_LEFT | DIR_TOP_RIGHT ) ) )
         index = 31;
     else if ( has( DIR_CENTER_COL | DIR_RIGHT ) && !( fogDirection & ( DIR_LEFT | DIR_TOP_RIGHT | DIR_BOTTOM_RIGHT ) ) )
         index = 32;
     else if ( has( DIR_CENTER_COL | DIR_LEFT ) && !( fogDirection & ( DIR_RIGHT | DIR_TOP_LEFT | DIR_BOTTOM_LEFT ) ) ) {
         index = 32;
         revert = true;
-    }
-    else if ( has( DIR_CENTER_ROW | DIR_BOTTOM ) && !( fogDirection & ( DIR_TOP | DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT ) ) )
+    } else if ( has( DIR_CENTER_ROW | DIR_BOTTOM ) &&
+                !( fogDirection & ( DIR_TOP | DIR_BOTTOM_LEFT | DIR_BOTTOM_RIGHT ) ) )
         index = 33;
     else if ( has( DIR_CENTER_ROW | DIR_BOTTOM_ROW ) && !( fogDirection & DIR_TOP ) )
         index = ( tileIndex % 2 ) ? 0 : 1;
@@ -525,16 +498,14 @@ void fogBorderIndex( uint16_t fogDirection, int tileIndex, int & index, bool & r
     else if ( has( DIR_CENTER_COL | DIR_RIGHT | DIR_BOTTOM_RIGHT | DIR_TOP_RIGHT ) && !( fogDirection & DIR_LEFT ) ) {
         index = ( tileIndex % 2 ) ? 2 : 3;
         revert = true;
-    }
-    else {
+    } else {
         index = -1; // unknown — draw the full fog tile
     }
 }
 
 // Splits a sprite into tile-row bands: the part below the unit's tile, the part on
 // the tile and the part above it. Returns source rects (y is in the sprite space).
-struct Bands
-{
+struct Bands {
     QRect below, on, above;
 };
 
@@ -561,8 +532,7 @@ Bands splitBands( int oy, int h, int width )
 }
 
 // A tile-unfit unit (hero, monster or boat) with its sprite and shadow.
-struct Unit
-{
+struct Unit {
     int tileIndex = 0;
     QImage sprite;
     QImage shadow;
@@ -585,11 +555,10 @@ const fh2::WorldHero * heroAt( const fh2::WorldData & world, int tileIndex )
 
 } // namespace
 
-MapRender::MapRender( const fh2::Assets & assets )
-    : _a( assets )
-{}
+MapRender::MapRender( const fh2::Assets & assets ) : _a( assets ) {}
 
-QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedColor, bool withFog, RouteMode routes ) const
+QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedColor, bool withFog,
+                          RouteMode routes ) const
 {
     const int w = world.width;
     const int h = world.height;
@@ -609,7 +578,8 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const auto fogged = [&]( int x, int y ) {
             if ( x < 0 || y < 0 || x >= w || y >= h )
                 return true;
-            return ( world.tiles[static_cast<size_t>( y ) * w + x].fogColors & selectedColor ) != 0;
+            return ( world.tiles[static_cast<size_t>( y ) * w + x].fogColors &
+                     static_cast<uint32_t>( selectedColor ) ) != 0;
         };
         for ( int y = 0; y < h; ++y ) {
             for ( int x = 0; x < w; ++x ) {
@@ -617,14 +587,22 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                 if ( !fogged( x, y ) )
                     continue;
                 uint16_t d = DIR_CENTER;
-                if ( fogged( x - 1, y - 1 ) ) d |= DIR_TOP_LEFT;
-                if ( fogged( x, y - 1 ) ) d |= DIR_TOP;
-                if ( fogged( x + 1, y - 1 ) ) d |= DIR_TOP_RIGHT;
-                if ( fogged( x - 1, y ) ) d |= DIR_LEFT;
-                if ( fogged( x + 1, y ) ) d |= DIR_RIGHT;
-                if ( fogged( x - 1, y + 1 ) ) d |= DIR_BOTTOM_LEFT;
-                if ( fogged( x, y + 1 ) ) d |= DIR_BOTTOM;
-                if ( fogged( x + 1, y + 1 ) ) d |= DIR_BOTTOM_RIGHT;
+                if ( fogged( x - 1, y - 1 ) )
+                    d |= DIR_TOP_LEFT;
+                if ( fogged( x, y - 1 ) )
+                    d |= DIR_TOP;
+                if ( fogged( x + 1, y - 1 ) )
+                    d |= DIR_TOP_RIGHT;
+                if ( fogged( x - 1, y ) )
+                    d |= DIR_LEFT;
+                if ( fogged( x + 1, y ) )
+                    d |= DIR_RIGHT;
+                if ( fogged( x - 1, y + 1 ) )
+                    d |= DIR_BOTTOM_LEFT;
+                if ( fogged( x, y + 1 ) )
+                    d |= DIR_BOTTOM;
+                if ( fogged( x + 1, y + 1 ) )
+                    d |= DIR_BOTTOM_RIGHT;
                 // A castle owned by the selected player stays fully visible
                 // through that player's fog (like in the game).
                 for ( const fh2::WorldCastle & c : world.castles )
@@ -708,11 +686,11 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                 continue;
             }
             QImage ground = _a.tilSprite( "GROUND32.TIL", t.terrainImageIndex ).image;
-            const int shape = t.terrainFlags & 0x3;
+            const uint32_t shape = t.terrainFlags & 0x3u;
             if ( shape & 2 )
-                ground = ground.mirrored( true, false );
+                ground = ground.flipped( Qt::Horizontal );
             if ( shape & 1 )
-                ground = ground.mirrored( false, true );
+                ground = ground.flipped( Qt::Vertical );
             blitTile( ground, x, y );
         }
     }
@@ -753,20 +731,21 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                     // Boat sprites are shifted to align with other boats (offset.y -= 11).
                     u.ox = flip ? ( TILE + 1 - sp.offsetX - sp.image.width() ) : sp.offsetX;
                     u.oy = sp.offsetY + TILE - 11;
-                }
-                else {
+                } else {
                     u.ox = flip ? ( TILE + 1 - sp.offsetX - sp.image.width() ) : sp.offsetX;
                     u.oy = sp.offsetY + TILE - 1;
                 }
                 const fh2::IcnSprite & sh = _a.icnSprite( onWater ? "BOATSHAD.ICN" : "SHADOW32.ICN",
-                                                         onWater ? heroBoatShadowIndex( hero->direction ) : heroShadowIndex( hero->direction ) );
+                                                          onWater ? heroBoatShadowIndex( hero->direction )
+                                                                  : heroShadowIndex( hero->direction ) );
                 if ( !sh.isNull() ) {
                     u.shadow = sh.image;
                     u.shOx = sh.offsetX;
                     u.shOy = sh.offsetY + TILE - ( onWater ? 11 : 0 );
                 }
                 // Hero's flag by color + direction (frame 0 for a static poster).
-                const char * flagIcn = onWater ? heroBoatFlagIcnByColor( hero->color ) : heroFlagIcnByColor( hero->color );
+                const char * flagIcn =
+                    onWater ? heroBoatFlagIcnByColor( hero->color ) : heroFlagIcnByColor( hero->color );
                 if ( flagIcn ) {
                     const fh2::IcnSprite & fsp = _a.icnSprite( flagIcn, base );
                     if ( !fsp.isNull() ) {
@@ -776,8 +755,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                     }
                 }
                 units.push_back( std::move( u ) );
-            }
-            else if ( objType == OBJ_MONSTER ) {
+            } else if ( objType == OBJ_MONSTER ) {
                 const int monsterId = t.mainPart.icnIndex + 1; // MONS32: monster index base = id*9
                 const int frameBase = ( monsterId - 1 ) * 9;
                 const fh2::IcnSprite & sp0 = _a.icnSprite( "MINIMON.ICN", frameBase );
@@ -788,9 +766,9 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                 CompositedSprite comb;
                 if ( sp0.image.width() > 0 && frameBase + 1 < _a.icnFrameCount( "MINIMON.ICN" ) ) {
                     const fh2::IcnSprite & sp1 = _a.icnSprite( "MINIMON.ICN", frameBase + 1 );
-                    comb = sp1.isNull() ? CompositedSprite{ sp0.image, sp0.offsetX, sp0.offsetY } : overlayFrames( sp0, sp1 );
-                }
-                else {
+                    comb = sp1.isNull() ? CompositedSprite{ sp0.image, sp0.offsetX, sp0.offsetY }
+                                        : overlayFrames( sp0, sp1 );
+                } else {
                     comb = CompositedSprite{ sp0.image, sp0.offsetX, sp0.offsetY };
                 }
                 Unit u;
@@ -799,8 +777,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                 u.ox = comb.ox + 16;
                 u.oy = comb.oy + 30;
                 units.push_back( std::move( u ) );
-            }
-            else if ( objType == OBJ_BOAT ) {
+            } else if ( objType == OBJ_BOAT ) {
                 int idx = t.mainPart.icnIndex;
                 if ( idx == 255 )
                     idx = 18;
@@ -850,8 +827,9 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.below.isEmpty() )
-            p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
-                         u.sprite.mirrored( u.flip, false ).copy( b.below ) );
+            p.drawImage(
+                QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
+                ( u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite ).copy( b.below ) );
     }
 
     // --- 4. Shadows ---
@@ -885,8 +863,9 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.below.isEmpty() )
-            p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
-                         u.sprite.mirrored( u.flip, false ).copy( b.below ) );
+            p.drawImage(
+                QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
+                ( u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite ).copy( b.below ) );
     }
 
     // --- 6. Object layer ---
@@ -907,8 +886,10 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
             if ( t.mainPart.layerType == 0 )
                 blitMain( t, x, y );
             // A guarded mine shows its spell guardian (OBJNXTRA frame) on top.
-            if ( t.mainObjectType == OBJ_MINE && t.metadata[2] >= SPELL_SETGUARDIAN && t.metadata[2] <= SPELL_SETWGUARDIAN ) {
-                const fh2::ObjectPart guard = fh2::ObjectPart{ 0, 0, 39, static_cast<uint8_t>( t.metadata[2] - SPELL_SETGUARDIAN ) };
+            if ( t.mainObjectType == OBJ_MINE && t.metadata[2] >= SPELL_SETGUARDIAN &&
+                 t.metadata[2] <= SPELL_SETWGUARDIAN ) {
+                const fh2::ObjectPart guard =
+                    fh2::ObjectPart{ 0, 0, 39, static_cast<uint8_t>( t.metadata[2] - SPELL_SETGUARDIAN ) };
                 blitPart( guard, x, y );
             }
         }
@@ -920,8 +901,10 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.on.isEmpty() ) {
-            const QImage src = u.sprite.mirrored( u.flip, false );
-            p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.on.width() : 0 ), ty * TILE + std::max( 0, u.oy ) ), src.copy( b.on ) );
+            const QImage src = u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite;
+            p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.on.width() : 0 ),
+                                 ty * TILE + std::max( 0, u.oy ) ),
+                         src.copy( b.on ) );
         }
     }
 
@@ -958,12 +941,14 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.above.isEmpty() ) {
-            const QImage src = u.sprite.mirrored( u.flip, false );
-            p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.above.width() : 0 ), ty * TILE + u.oy ), src.copy( b.above ) );
+            const QImage src = u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite;
+            p.drawImage(
+                QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.above.width() : 0 ), ty * TILE + u.oy ),
+                src.copy( b.above ) );
         }
         // The hero's flag, drawn on top of the body.
         if ( u.isHero && !u.flag.isNull() ) {
-            const QImage fsrc = u.flag.mirrored( u.flip, false );
+            const QImage fsrc = u.flip ? u.flag.flipped( Qt::Horizontal ) : u.flag;
             p.drawImage( tx * TILE + u.fOx, ty * TILE + u.fOy, fsrc );
         }
     }
@@ -1066,11 +1051,9 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                         }
                     }
                     icon = own ? 3 : 5;
-                }
-                else if ( objType == OBJ_HERO || objType == OBJ_MONSTER ) {
+                } else if ( objType == OBJ_HERO || objType == OBJ_MONSTER ) {
                     icon = 5;
-                }
-                else if ( objType != 0 ) {
+                } else if ( objType != 0 ) {
                     icon = 9; // any other object: visiting
                 }
 
@@ -1079,7 +1062,8 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                     if ( !ic.isNull() ) {
                         const int dx = destIndex % w;
                         const int dy = destIndex / w;
-                        blitAt( ic.image, dx * TILE + TILE / 2 - ic.image.width() / 2, dy * TILE + TILE / 2 - ic.image.height() / 2 );
+                        blitAt( ic.image, dx * TILE + TILE / 2 - ic.image.width() / 2,
+                                dy * TILE + TILE / 2 - ic.image.height() / 2 );
                     }
                 }
             }
@@ -1095,8 +1079,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                     continue;
                 if ( fogDir[i] == DIR_ALL ) {
                     blitTile( _a.tilSprite( "CLOF32.TIL", ( x + y ) % 4 ).image, x, y );
-                }
-                else {
+                } else {
                     int idx = 0;
                     bool revert = false;
                     fogBorderIndex( fogDir[i], static_cast<int>( i ), idx, revert );
@@ -1107,7 +1090,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                         if ( !sp.isNull() ) {
                             const QImage & im = sp.image;
                             const int ox = revert ? ( TILE - sp.offsetX - im.width() ) : sp.offsetX;
-                            blitAt( revert ? im.mirrored( true, false ) : im, x * TILE + ox, y * TILE + sp.offsetY );
+                            blitAt( revert ? im.flipped( Qt::Horizontal ) : im, x * TILE + ox, y * TILE + sp.offsetY );
                         }
                     }
                 }
@@ -1121,8 +1104,5 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
     p.end();
     return img;
 }
-
-
-
 
 } // namespace fh2poster

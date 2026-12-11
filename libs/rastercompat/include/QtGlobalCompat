@@ -1,5 +1,5 @@
 // Minimal QtGlobal-compatible subset for the headless WASM renderer.
-// Provides just the macroes and ARGB typedefs that the shared render code
+// Provides just the macros and ARGB typedefs that the shared render code
 // (fh2resources + fh2poster) references. Compiled only in the WASM build; the
 // native CLI keeps real Qt.
 #pragma once

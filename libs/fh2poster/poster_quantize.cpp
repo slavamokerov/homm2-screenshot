@@ -28,15 +28,15 @@ QByteArray toQuantizedPng( const QImage & img )
     std::unordered_map<QRgb, int> cache;
     cache.reserve( hist.size() );
     for ( int y = 0; y < img.height(); ++y ) {
-        const QRgb * srow = reinterpret_cast<const QRgb *>( img.constBits() + static_cast<std::size_t>( y ) * srcBytes );
+        const QRgb * srow =
+            reinterpret_cast<const QRgb *>( img.constBits() + static_cast<std::size_t>( y ) * srcBytes );
         uchar * drow = dst + static_cast<std::size_t>( y ) * dstBytes;
         for ( int x = 0; x < img.width(); ++x ) {
             const QRgb key = srow[x];
             const auto it = cache.find( key );
             if ( it != cache.end() ) {
                 drow[x] = static_cast<uchar>( it->second );
-            }
-            else {
+            } else {
                 const int idx = nearestPaletteIndex( pal, key );
                 cache.emplace( key, idx );
                 drow[x] = static_cast<uchar>( idx );

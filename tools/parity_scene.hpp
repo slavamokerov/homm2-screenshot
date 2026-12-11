@@ -4,11 +4,11 @@
 // (brush fill + pen stroke), QImage::scaled (nearest) and pixel accessors.
 #pragma once
 
+#include <QColor>
 #include <QImage>
 #include <QPainter>
-#include <QRect>
-#include <QColor>
 #include <QPoint>
+#include <QRect>
 
 #include <cstdint>
 
@@ -92,7 +92,8 @@ inline uint64_t hashRgba( const QImage & img )
                 mix( 0 );
                 continue;
             }
-            mix( ( ( uint32_t )c.red() << 24 ) | ( ( uint32_t )c.green() << 16 ) | ( ( uint32_t )c.blue() << 8 ) | ( uint32_t )c.alpha() );
+            mix( ( ( uint32_t )c.red() << 24 ) | ( ( uint32_t )c.green() << 16 ) | ( ( uint32_t )c.blue() << 8 ) |
+                 ( uint32_t )c.alpha() );
         }
     }
     return h;

@@ -6,46 +6,31 @@
 
 namespace layout {
 
-struct Size
-{
+struct Size {
     int w = 0;
     int h = 0;
 };
 
-struct Rect
-{
+struct Rect {
     int x = 0;
     int y = 0;
     int w = 0;
     int h = 0;
 
-    bool empty() const
-    {
-        return w <= 0 || h <= 0;
-    }
+    bool empty() const { return w <= 0 || h <= 0; }
 
     bool intersects( const Rect & o ) const
     {
         return !( x + w <= o.x || o.x + o.w <= x || y + h <= o.y || o.y + o.h <= y );
     }
 
-    bool inside( const Rect & o ) const
-    {
-        return x >= o.x && y >= o.y && x + w <= o.x + o.w && y + h <= o.y + o.h;
-    }
+    bool inside( const Rect & o ) const { return x >= o.x && y >= o.y && x + w <= o.x + o.w && y + h <= o.y + o.h; }
 };
 
-enum class Side
-{
-    TOP,
-    BOTTOM,
-    LEFT,
-    RIGHT
-};
+enum class Side { TOP, BOTTOM, LEFT, RIGHT };
 
 // Parameters of the auto-grid for a zone (port of the prototype algorithm).
-struct GridParams
-{
+struct GridParams {
     int capW = 0;              // element width ceiling (0 — unlimited)
     int floorW = 0;            // element width floor (0 — unlimited)
     float aspect = 0.75f;      // element height / width
@@ -72,8 +57,7 @@ struct GridParams
 // One legend zone on one of the four sides of the map.
 // single == true: one block spanning the whole zone length, thickness = length * singleAspect
 // (used for the title). Otherwise: a grid of count elements, sized by GridParams.
-struct ZoneDef
-{
+struct ZoneDef {
     std::string id;
     Side side = Side::BOTTOM;
     bool single = false;
@@ -82,8 +66,7 @@ struct ZoneDef
     GridParams grid;
 };
 
-struct LayoutParams
-{
+struct LayoutParams {
     std::string name;
     int frame = 60;               // outer canvas margin
     float sideMinFrac = 0.078f;   // min side zone width as a fraction of the map size
@@ -94,16 +77,14 @@ struct LayoutParams
 
 // One kingdom group (a player color): its header band and the body rectangle
 // that wraps its hero cards and (optionally) castle renders.
-struct GroupRect
-{
+struct GroupRect {
     int color = 0;
     Rect header; // title band (color name)
     Rect body;   // boxed area holding the group's cards
 };
 
 // Result: canvas size, the map rect and the rects of every legend element.
-struct LayoutResult
-{
+struct LayoutResult {
     int canvasW = 0;
     int canvasH = 0;
     Rect map;
@@ -111,23 +92,18 @@ struct LayoutResult
     std::vector<GroupRect> groups;                    // kingdom groups (cartouche)
     std::vector<std::string> warnings;
 
-    Rect canvas() const
-    {
-        return Rect{ 0, 0, canvasW, canvasH };
-    }
+    Rect canvas() const { return Rect{ 0, 0, canvasW, canvasH }; }
 };
 
 // Input for the specialized "cartouche" (in-game style) layout: a square map on
 // top, a fixed row of info chips, then kingdom groups (heroes → castles) that
 // grow downward. All sizes are in poster pixels (scale applied).
-struct CartoucheInput
-{
+struct CartoucheInput {
     int mapPx = 0;                                   // the square map size in px
     int frame = 30;                                  // outer margin (border + padding)
     bool hasTitle = false;
     std::vector<Size> chipSizes;                     // info chips, in order (w,h)
-    struct Group
-    {
+    struct Group {
         int color = 0;
         int heroCount = 0;   // number of hero cards
         int castleCount = 0; // number of castle renders (may be 0)

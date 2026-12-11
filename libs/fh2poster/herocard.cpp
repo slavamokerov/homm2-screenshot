@@ -9,9 +9,7 @@
 
 namespace fh2poster {
 
-HeroCardRender::HeroCardRender( const fh2::Assets & assets )
-    : _a( assets )
-{}
+HeroCardRender::HeroCardRender( const fh2::Assets & assets ) : _a( assets ) {}
 
 // Height of the card content: the fixed header/army area, plus artifact rows
 // (each row 36px). Cards with no artifacts shrink to the army area only, so the
@@ -86,11 +84,13 @@ QImage HeroCardRender::render( const fh2::WorldHero & hero ) const
         if ( mid > 0 && mid <= 72 ) {
             const fh2::IcnSprite & mon = _a.icnSprite( "MONS32.ICN", mid - 1 );
             if ( !mon.isNull() )
-                p.drawImage( cell.x() + ( slot - mon.image.width() ) / 2, cell.y() + ( slot - mon.image.height() ) / 2, mon.image );
+                p.drawImage( cell.x() + ( slot - mon.image.width() ) / 2, cell.y() + ( slot - mon.image.height() ) / 2,
+                             mon.image );
             if ( hero.monsterCount[i] != 0 ) {
                 const QString count = QString::number( hero.monsterCount[i] );
-                font.drawText( p, cell.right() - font.textWidth( count, fh2::GameFont::Size::SMALL ) - 2, cell.bottom() - font.lineHeight( fh2::GameFont::Size::SMALL ) + 1,
-                               count, fh2::GameFont::Size::SMALL, fh2::GameFont::Color::WHITE );
+                font.drawText( p, cell.right() - font.textWidth( count, fh2::GameFont::Size::SMALL ) - 2,
+                               cell.bottom() - font.lineHeight( fh2::GameFont::Size::SMALL ) + 1, count,
+                               fh2::GameFont::Size::SMALL, fh2::GameFont::Color::WHITE );
             }
         }
     }

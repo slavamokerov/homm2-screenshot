@@ -19,10 +19,10 @@
 
 #include <zlib.h>
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
-#include <QJsonArray>
 
 #include "assets.h"
 #include "castlerender.h"
@@ -94,7 +94,8 @@ static std::vector<uint8_t> quantizePosterPng( const QImage & poster )
     cache.reserve( hist.size() );
     const int srcBytes = poster.bytesPerLine();
     for ( int y = 0; y < poster.height(); ++y ) {
-        const QRgb * row = reinterpret_cast<const QRgb *>( poster.constBits() + static_cast<std::size_t>( y ) * srcBytes );
+        const QRgb * row =
+            reinterpret_cast<const QRgb *>( poster.constBits() + static_cast<std::size_t>( y ) * srcBytes );
         for ( int x = 0; x < poster.width(); ++x ) {
             const QRgb key = row[x];
             const auto it = cache.find( key );
@@ -121,8 +122,7 @@ std::vector<uint8_t> valToBytes( const emscripten::val & v )
 
 emscripten::val bytesToVal( const std::vector<uint8_t> & bytes )
 {
-    return emscripten::val( emscripten::typed_memory_view( bytes.size(),
-                                                            const_cast<uint8_t *>( bytes.data() ) ) );
+    return emscripten::val( emscripten::typed_memory_view( bytes.size(), const_cast<uint8_t *>( bytes.data() ) ) );
 }
 
 std::string esc( const std::string & s )
@@ -140,8 +140,7 @@ std::string esc( const std::string & s )
                 char b[8];
                 std::snprintf( b, sizeof b, "\\u%04x", c );
                 o += b;
-            }
-            else
+            } else
                 o += static_cast<char>( c );
             break;
         }
@@ -167,7 +166,10 @@ int resolveFogColor( const std::string & fog, const fh2::SaveFile & save, const 
         return 0;
     if ( fog.rfind( "color:", 0 ) == 0 ) {
         int c = 0;
-        try { c = std::stoi( fog.substr( 6 ) ); } catch ( ... ) {}
+        try {
+            c = std::stoi( fog.substr( 6 ) );
+        } catch ( ... ) {
+        }
         return c;
     }
     // auto: the first human color of the save; matches the CLI (0 = no fog).
@@ -196,8 +198,7 @@ std::string listKingdoms( const emscripten::val & saveBytes )
             std::string err;
             if ( !homm2::loadHomm2SaveToSavBytesFromBytes( saveB, savB, err ) )
                 return "{\"ok\":false,\"error\":" + esc( err ) + "}";
-        }
-        else {
+        } else {
             savB = saveB;
         }
 
@@ -235,11 +236,9 @@ std::string listKingdoms( const emscripten::val & saveBytes )
         }
         out += "]}";
         return out;
-    }
-    catch ( const std::exception & e ) {
+    } catch ( const std::exception & e ) {
         return "{\"ok\":false,\"error\":" + esc( e.what() ) + "}";
-    }
-    catch ( ... ) {
+    } catch ( ... ) {
         return "{\"ok\":false,\"error\":\"Unknown error.\"}";
     }
 }
@@ -264,8 +263,7 @@ std::string renderPoster( const emscripten::val & saveBytes, const emscripten::v
             std::string err;
             if ( !homm2::loadHomm2SaveToSavBytesFromBytes( saveB, savB, err ) )
                 return "{\"ok\":false,\"error\":" + esc( err ) + "}";
-        }
-        else {
+        } else {
             savB = saveB;
         }
 
@@ -281,10 +279,10 @@ std::string renderPoster( const emscripten::val & saveBytes, const emscripten::v
             opts.scale = toNum( o, "scale", 2 );
             opts.blocks = toStr( o, "blocks", "" );
             opts.chips = toStr( o, "chips", "" );
-            opts.routes = ( toStr( o, "routes", "all" ) == "none" ) ? fh2poster::RouteMode::None
-                        : ( toStr( o, "routes", "all" ) == "player" ) ? fh2poster::RouteMode::Player
-                        : ( toStr( o, "routes", "all" ) == "visible" ) ? fh2poster::RouteMode::Visible
-                                                                        : fh2poster::RouteMode::All;
+            opts.routes = ( toStr( o, "routes", "all" ) == "none" )      ? fh2poster::RouteMode::None
+                          : ( toStr( o, "routes", "all" ) == "player" )  ? fh2poster::RouteMode::Player
+                          : ( toStr( o, "routes", "all" ) == "visible" ) ? fh2poster::RouteMode::Visible
+                                                                         : fh2poster::RouteMode::All;
             const std::string fog = toStr( o, "fog", "auto" );
             opts.withFog = ( fog != "none" );
             opts.selectedColor = resolveFogColor( fog, save, world );
@@ -317,16 +315,15 @@ std::string renderPoster( const emscripten::val & saveBytes, const emscripten::v
         info += ",\"month\":" + std::to_string( g_chipWorld.month );
         info += ",\"png\":" + std::to_string( g_lastPng.size() );
         info += ",\"pxW\":" + std::to_string( poster.width() ) + ",\"pxH\":" + std::to_string( poster.height() );
-        info += ",\"sel\":" + std::to_string( opts.selectedColor ) + ",\"scale\":" + std::to_string( ( int )opts.scale );
+        info +=
+            ",\"sel\":" + std::to_string( opts.selectedColor ) + ",\"scale\":" + std::to_string( ( int )opts.scale );
 
         // Map rect (for the drag canvas / snapping) in poster pixels.
         info += "}";
         return info;
-    }
-    catch ( const std::exception & e ) {
+    } catch ( const std::exception & e ) {
         return "{\"ok\":false,\"error\":" + esc( e.what() ) + "}";
-    }
-    catch ( ... ) {
+    } catch ( ... ) {
         return "{\"ok\":false,\"error\":\"Unknown error.\"}";
     }
 }
@@ -340,12 +337,10 @@ emscripten::val renderLegendCard( const std::string & kind, const std::string & 
     if ( kind == "chip" ) {
         fh2poster::InfoChips chips( g_chipAssets );
         img = chips.renderChip( chipId, g_chipWorld, g_chipSave.mapInfo(), g_chipColor, w, h );
-    }
-    else if ( kind == "hero" && index >= 0 && index < static_cast<int>( g_chipWorld.heroes.size() ) ) {
+    } else if ( kind == "hero" && index >= 0 && index < static_cast<int>( g_chipWorld.heroes.size() ) ) {
         fh2poster::HeroCardRender hr( g_chipAssets );
         img = hr.render( g_chipWorld.heroes[index] );
-    }
-    else if ( kind == "castle" && index >= 0 && index < static_cast<int>( g_chipWorld.castles.size() ) ) {
+    } else if ( kind == "castle" && index >= 0 && index < static_cast<int>( g_chipWorld.castles.size() ) ) {
         fh2poster::CastleRender cr( g_chipAssets );
         img = cr.render( g_chipWorld.castles[index] );
     }
@@ -353,10 +348,7 @@ emscripten::val renderLegendCard( const std::string & kind, const std::string & 
     return bytesToVal( g_chipPng );
 }
 
-emscripten::val takeLastPng()
-{
-    return bytesToVal( g_lastPng );
-}
+emscripten::val takeLastPng() { return bytesToVal( g_lastPng ); }
 
 } // namespace
 

@@ -14,8 +14,7 @@ namespace fh2poster {
 
 // Poster generation options (the CLI maps its flags onto this struct; the
 // save editor GUI will use the same struct for its "Export poster" dialog).
-struct PosterOptions
-{
+struct PosterOptions {
     std::string layoutName = "cardushe"; // preset name (a JSON layout comes later)
     std::string layoutPriority = "map";  // map | legend
     int selectedColor = 0;               // fog point of view (0 = no fog)
@@ -31,11 +30,13 @@ struct PosterOptions
 // Renders the full poster. Returns a null image on failure.
 // If layoutOut is not null, the computed geometry is stored there (for
 // diagnostics and tests).
-QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, const fh2::Assets & assets, const PosterOptions & options,
-                     layout::LayoutResult * layoutOut = nullptr, QString * errorOut = nullptr );
+QImage renderPoster( const fh2::SaveFile & save, const fh2::WorldData & world, const fh2::Assets & assets,
+                     const PosterOptions & options, layout::LayoutResult * layoutOut = nullptr,
+                     QString * errorOut = nullptr );
 
 // The map image alone (used by the CLI's --crop diagnostics).
-QImage renderMap( const fh2::WorldData & world, const fh2::Assets & assets, int mapPx, int selectedColor, bool withFog, RouteMode routes );
+QImage renderMap( const fh2::WorldData & world, const fh2::Assets & assets, int mapPx, int selectedColor, bool withFog,
+                  RouteMode routes );
 
 // The kingdom whose resources are shown in the info chips: the selected player,
 // or — when no player is selected (no fog / all kingdoms) — the human player of

@@ -15,7 +15,7 @@
 
 // Numeric literal -> QString (runtime, wasm-friendly replacement of Qt's compile-time macro).
 #ifndef QStringLiteralS
-#define QStringLiteral(s) ::QString::fromUtf8(s)
+#define QStringLiteral( s ) ::QString::fromUtf8( s )
 #define QStringLiteralS
 #endif
 
@@ -61,7 +61,7 @@ enum AspectRatioMode { IgnoreAspectRatio = 0, KeepAspectRatio = 1, KeepAspectRat
 
 enum TransformationMode { FastTransformation = 0, SmoothTransformation = 1 };
 
-enum AlignmentFlag {
+enum AlignmentFlag : uint32_t {
     AlignLeft = 0x1,
     AlignRight = 0x2,
     AlignHCenter = 0x4,
@@ -78,9 +78,8 @@ enum BrushStyle { NoBrush = 0, SolidPattern = 1 };
 } // namespace Qt
 
 // ---- QChar ------------------------------------------------------------------
-class QChar
-{
-public:
+class QChar {
+  public:
     QChar() : _u( 0 ) {}
     QChar( unsigned int code ) : _u( static_cast<unsigned short>( code ) ) {}
     QChar( int code ) : _u( static_cast<unsigned short>( ( unsigned int )code ) ) {}
@@ -110,9 +109,8 @@ public:
     unsigned short _u;
 };
 
-class QLatin1Char
-{
-public:
+class QLatin1Char {
+  public:
     explicit QLatin1Char( char c ) : _c( ( unsigned char )c ) {}
     QChar toQChar() const { return QChar( _c ); }
     operator QChar() const { return QChar( _c ); }
@@ -120,9 +118,8 @@ public:
 };
 
 // ---- QColor -----------------------------------------------------------------
-class QColor
-{
-public:
+class QColor {
+  public:
     QColor() : _rgba( 0 ) {}
     QColor( QRgb a ) : _rgba( a ) {}
     QColor( int r, int g, int b, int a = 255 ) : _rgba( qRgba( r, g, b, a ) ) {}
@@ -148,7 +145,7 @@ public:
 
     QRgb _rgba;
 
-private:
+  private:
     static QRgb fromGlobalColor( Qt::GlobalColor c )
     {
         switch ( c ) {
@@ -177,9 +174,8 @@ private:
 };
 
 // ---- QPoint / QRect / QPen / QBrush ---------------------------------------
-class QPoint
-{
-public:
+class QPoint {
+  public:
     QPoint() : _x( 0 ), _y( 0 ) {}
     QPoint( int x, int y ) : _x( x ), _y( y ) {}
     int x() const { return _x; }
@@ -193,9 +189,8 @@ public:
     int _x, _y;
 };
 
-class QSize
-{
-public:
+class QSize {
+  public:
     QSize() : _w( 0 ), _h( 0 ) {}
     QSize( int w, int h ) : _w( w ), _h( h ) {}
     int width() const { return _w; }
@@ -204,9 +199,8 @@ public:
     int _w, _h;
 };
 
-class QRect
-{
-public:
+class QRect {
+  public:
     QRect() : _x( 0 ), _y( 0 ), _w( 0 ), _h( 0 ) {}
     QRect( int x, int y, int w, int h ) : _x( x ), _y( y ), _w( w ), _h( h ) {}
     QRect( const QPoint & tl, const QSize & s ) : _x( tl.x() ), _y( tl.y() ), _w( s.width() ), _h( s.height() ) {}
@@ -220,10 +214,7 @@ public:
     QSize size() const { return QSize( _w, _h ); }
     bool isEmpty() const { return _w <= 0 || _h <= 0; }
     bool isNull() const { return _w == 0 && _h == 0; }
-    bool contains( const QPoint & p ) const
-    {
-        return p.x() >= _x && p.x() < _x + _w && p.y() >= _y && p.y() < _y + _h;
-    }
+    bool contains( const QPoint & p ) const { return p.x() >= _x && p.x() < _x + _w && p.y() >= _y && p.y() < _y + _h; }
 
     QPoint topLeft() const { return QPoint( _x, _y ); }
     QPoint bottomRight() const { return QPoint( right(), bottom() ); }
@@ -241,20 +232,18 @@ public:
         return _x < o._x + o._w && o._x < _x + _w && _y < o._y + o._h && o._y < _y + _h;
     }
 
-    bool operator==( const QRect & o ) const
-    {
-        return _x == o._x && _y == o._y && _w == o._w && _h == o._h;
-    }
+    bool operator==( const QRect & o ) const { return _x == o._x && _y == o._y && _w == o._w && _h == o._h; }
 
     int _x, _y, _w, _h;
 };
 
-class QPen
-{
-public:
+class QPen {
+  public:
     QPen() : _color( Qt::black ), _width( 0 ), _solid( true ) {}
     QPen( const QColor & c, int w = 0, Qt::PenStyle style = Qt::SolidLine )
-        : _color( c ), _width( w ), _solid( style != Qt::NoPen ) {}
+        : _color( c ), _width( w ), _solid( style != Qt::NoPen )
+    {
+    }
     const QColor & color() const { return _color; }
     int width() const { return _width; }
     bool isSolid() const { return _solid; }
@@ -264,9 +253,8 @@ public:
     bool _solid;
 };
 
-class QBrush
-{
-public:
+class QBrush {
+  public:
     QBrush() : _color( Qt::black ), _style( Qt::NoBrush ) {}
     QBrush( const QColor & c ) : _color( c ), _style( Qt::SolidPattern ) {}
     QBrush( Qt::BrushStyle s ) : _color( Qt::black ), _style( s ) {}
@@ -278,9 +266,8 @@ public:
 };
 
 // ---- QImage -----------------------------------------------------------------
-class QImage
-{
-public:
+class QImage {
+  public:
     enum Format {
         Format_Invalid = 0,
         Format_Mono,
@@ -323,9 +310,13 @@ public:
     QImage mirror( bool h, bool v ) const;
     QImage mirrored( bool h, bool v ) const { return mirror( h, v ); }
     QImage flipped( Qt::Orientation o ) const { return mirror( o == Qt::Horizontal, o == Qt::Vertical ); }
-    const uint8_t * scanLine( int y ) const { return isRgb() ? ( const uint8_t * )_argb.data() + ( size_t )y * _w * 4 : nullptr; }
+    const uint8_t * scanLine( int y ) const
+    {
+        return isRgb() ? ( const uint8_t * )_argb.data() + ( size_t )y * _w * 4 : nullptr;
+    }
     uint8_t * scanLine( int y ) { return isRgb() ? ( uint8_t * )_argb.data() + ( size_t )y * _w * 4 : nullptr; }
-    QImage scaled( int w, int h, Qt::AspectRatioMode aspect = Qt::IgnoreAspectRatio, Qt::TransformationMode mode = Qt::FastTransformation ) const;
+    QImage scaled( int w, int h, Qt::AspectRatioMode aspect = Qt::IgnoreAspectRatio,
+                   Qt::TransformationMode mode = Qt::FastTransformation ) const;
     bool save( const std::string & fileName, const char * format = "PNG" ) const;
 
     // RGBA8 bytes (w*h*4), ARGB32 -> RGBA. Used by the WASM PNG envelope.
@@ -344,14 +335,13 @@ public:
 
     bool isRgb() const { return _fmt == Format_ARGB32 || _fmt == Format_RGB32 || _fmt == Format_RGBA8888; }
 
-private:
+  private:
     void fillValue( uint32_t v );
 };
 
 // ---- QPainter ---------------------------------------------------------------
-class QPainter
-{
-public:
+class QPainter {
+  public:
     enum CompositionMode {
         CompositionMode_SourceOver = 0,
         CompositionMode_Source = 1,
@@ -365,7 +355,11 @@ public:
     ~QPainter() {}
 
     bool begin( QImage * img );
-    bool end() { _img = nullptr; return true; }
+    bool end()
+    {
+        _img = nullptr;
+        return true;
+    }
     bool isActive() const { return _img != nullptr; }
     bool isNull() const { return _img == nullptr; }
 
@@ -378,8 +372,16 @@ public:
     void setBrush( const QBrush & b ) { _brush = b; }
     void setBrush( const QColor & c ) { _brush = QBrush( c ); }
     void setBrush( Qt::BrushStyle s ) { _brush = QBrush( s ); }
-    void scale( qreal fx, qreal fy ) { _sx *= ( double )fx; _sy *= ( double )fy; }
-    void translate( qreal dx, qreal dy ) { _tx += dx * _sx; _ty += dy * _sy; }
+    void scale( qreal fx, qreal fy )
+    {
+        _sx *= ( double )fx;
+        _sy *= ( double )fy;
+    }
+    void translate( qreal dx, qreal dy )
+    {
+        _tx += dx * _sx;
+        _ty += dy * _sy;
+    }
 
     void drawImage( int x, int y, const QImage & img );
     void drawImage( int x, int y, const QImage & img, int sx, int sy, int sw, int sh );
@@ -393,14 +395,16 @@ public:
     void fillRect( int x, int y, int w, int h, Qt::GlobalColor c ) { fillRect( QRect( x, y, w, h ), QColor( c ) ); }
     void fillRect( const QRect & r, Qt::GlobalColor c ) { fillRect( r, QColor( c ) ); }
 
-    private:
+  private:
     struct Saved {
         double sx, sy, tx, ty;
         CompositionMode comp;
         QPen pen;
         QBrush brush;
         Saved( double a, double b, double c, double d, CompositionMode e, QPen f, QBrush g )
-            : sx( a ), sy( b ), tx( c ), ty( d ), comp( e ), pen( f ), brush( g ) {}
+            : sx( a ), sy( b ), tx( c ), ty( d ), comp( e ), pen( f ), brush( g )
+        {
+        }
     };
     void blend( int dx, int dy, const QImage & src, int sx, int sy, int sw, int sh, int dw, int dh );
     void putPixel( int x, int y, uint32_t color );
@@ -414,7 +418,8 @@ public:
 };
 
 // ---- string helpers (UTF-8 in/out, matching Qt fromStdString/fromUtf8) ------
-class QString; class QStringList;
+class QString;
+class QStringList;
 inline unsigned short utf8Next( const std::string & s, size_t & i )
 {
     const unsigned char c = ( unsigned char )s[i];
@@ -427,9 +432,9 @@ inline unsigned short utf8Next( const std::string & s, size_t & i )
         extra = 2;
     else if ( ( c & 0xF8 ) == 0xF0 )
         extra = 3;
-    unsigned int cp = c & ( 0x7F >> extra );
+    unsigned int cp = c & ( 0x7Fu >> extra );
     for ( size_t k = 1; k <= extra && i + k < s.size(); ++k )
-        cp = ( cp << 6 ) | ( ( unsigned char )s[i + k] & 0x3F );
+        cp = ( cp << 6u ) | ( ( unsigned char )s[i + k] & 0x3Fu );
     i += extra + 1;
     return cp <= 0xFFFF ? ( unsigned short )cp : 0xFFFD;
 }
@@ -443,8 +448,7 @@ inline std::string utf8Encode( unsigned short u )
     else if ( cp < 0x800 ) {
         out += ( char )( 0xC0 | ( cp >> 6 ) );
         out += ( char )( 0x80 | ( cp & 0x3F ) );
-    }
-    else {
+    } else {
         out += ( char )( 0xE0 | ( cp >> 12 ) );
         out += ( char )( 0x80 | ( ( cp >> 6 ) & 0x3F ) );
         out += ( char )( 0x80 | ( cp & 0x3F ) );
@@ -452,18 +456,16 @@ inline std::string utf8Encode( unsigned short u )
     return out;
 }
 
-class QLatin1String
-{
-public:
+class QLatin1String {
+  public:
     QLatin1String() : _s( nullptr ) {}
     explicit QLatin1String( const char * s ) : _s( s ) {}
     const char * data() const { return _s; }
     const char * _s;
 };
 
-class QString
-{
-public:
+class QString {
+  public:
     QString() = default;
     QString( const QString & ) = default;
     QString & operator=( const QString & ) = default;
@@ -477,7 +479,11 @@ public:
         std::u16string::const_iterator it;
         const_iterator( std::u16string::const_iterator i ) : it( i ) {}
         QChar operator*() const { return QChar( *it ); }
-        const_iterator & operator++() { ++it; return *this; }
+        const_iterator & operator++()
+        {
+            ++it;
+            return *this;
+        }
         bool operator!=( const const_iterator & o ) const { return it != o.it; }
     };
     const_iterator begin() const { return const_iterator( _s.begin() ); }
@@ -504,8 +510,7 @@ public:
             if ( ( unsigned char )s[i] < 0x80 ) {
                 q._s.push_back( ( unsigned char )s[i] );
                 ++i;
-            }
-            else
+            } else
                 q._s.push_back( utf8Next( s, i ) );
         }
         return q;
@@ -665,12 +670,17 @@ public:
     QString arg( long v ) const { return replaceArgNumber( QString::fromUtf8( std::to_string( v ) )._s ); }
     QString arg( unsigned long v ) const { return replaceArgNumber( QString::fromUtf8( std::to_string( v ) )._s ); }
     QString arg( long long v ) const { return replaceArgNumber( QString::fromUtf8( std::to_string( v ) )._s ); }
-    QString arg( unsigned long long v ) const { return replaceArgNumber( QString::fromUtf8( std::to_string( v ) )._s ); }
+    QString arg( unsigned long long v ) const
+    {
+        return replaceArgNumber( QString::fromUtf8( std::to_string( v ) )._s );
+    }
     QString arg( double v ) const
     {
         std::string s = std::to_string( v );
-        while ( !s.empty() && s.back() == '0' ) s.pop_back();
-        if ( !s.empty() && s.back() == '.' ) s.pop_back();
+        while ( !s.empty() && s.back() == '0' )
+            s.pop_back();
+        if ( !s.empty() && s.back() == '.' )
+            s.pop_back();
         return replaceArgNumber( QString::fromUtf8( s )._s );
     }
     QString arg( const char * v ) const { return replaceArgNumber( QString( v )._s ); }
@@ -689,7 +699,7 @@ public:
 
     std::u16string _s;
 
-private:
+  private:
     void appendAscii( const char * s )
     {
         if ( !s )
@@ -712,9 +722,8 @@ private:
     }
 };
 
-class QStringList
-{
-public:
+class QStringList {
+  public:
     QStringList() = default;
 
     int size() const { return ( int )_list.size(); }
@@ -732,10 +741,18 @@ public:
         }
         return out;
     }
-    void removeFirst() { if ( !_list.empty() ) _list.erase( _list.begin() ); }
+    void removeFirst()
+    {
+        if ( !_list.empty() )
+            _list.erase( _list.begin() );
+    }
     const QString & first() const { return _list.front(); }
     void push_back( const QString & s ) { _list.push_back( s ); }
-    QStringList & operator<<( const QString & s ) { _list.push_back( s ); return *this; }
+    QStringList & operator<<( const QString & s )
+    {
+        _list.push_back( s );
+        return *this;
+    }
     auto begin() { return _list.begin(); }
     auto end() { return _list.end(); }
     auto begin() const { return _list.cbegin(); }
@@ -754,8 +771,7 @@ inline QStringList QString::split( QChar sep ) const
             q._s = cur;
             out.append( q );
             cur.clear();
-        }
-        else
+        } else
             cur.push_back( _s[i] );
     }
     QString q;
@@ -764,9 +780,8 @@ inline QStringList QString::split( QChar sep ) const
     return out;
 }
 
-class QByteArray
-{
-public:
+class QByteArray {
+  public:
     QByteArray() = default;
     QByteArray( const char * s ) : _b( s ? s : "" ) {}
     QByteArray( const char * s, int n ) : _b( s, ( size_t )n ) {}
@@ -777,34 +792,34 @@ public:
     int size() const { return ( int )_b.size(); }
     bool isEmpty() const { return _b.empty(); }
     std::string toStdString() const { return _b; }
-    QByteArray & operator+=( const QByteArray & o ) { _b += o._b; return *this; }
+    QByteArray & operator+=( const QByteArray & o )
+    {
+        _b += o._b;
+        return *this;
+    }
     char at( int i ) const { return _b[( size_t )i]; }
     std::string _b;
 };
 
-
 // ---- Qt-free additions: QPixmap alias + file/JSON/QSpatial stubs ------------
 typedef QImage QPixmap;
 
-class QIODevice
-{
-public:
-    enum OpenModeFlag { NotOpen = 0, ReadOnly = 0x1, WriteOnly = 0x2, ReadWrite = ReadOnly | WriteOnly };
+class QIODevice {
+  public:
+    enum OpenModeFlag : uint32_t { NotOpen = 0, ReadOnly = 0x1, WriteOnly = 0x2, ReadWrite = ReadOnly | WriteOnly };
     virtual ~QIODevice() = default;
 };
 
-class QBuffer
-{
-public:
+class QBuffer {
+  public:
     QByteArray & buffer() { return _b; }
     const QByteArray & buffer() const { return _b; }
     void setBuffer( const QByteArray & b ) { _b = b; }
     QByteArray _b;
 };
 
-class QFile
-{
-public:
+class QFile {
+  public:
     explicit QFile( const QString & name ) : _name( name ) {}
     bool open( QIODevice::OpenModeFlag ) const { return true; }
     void close() const {}
@@ -813,37 +828,37 @@ public:
     QString _name;
 };
 
-class QFileInfo
-{
-public:
-    explicit QFileInfo( const QString & file ) { exists(); ( void )file; }
+class QFileInfo {
+  public:
+    explicit QFileInfo( const QString & file )
+    {
+        exists();
+        ( void )file;
+    }
     static bool exists( const QString & ) { return false; }
     bool exists() const { return false; }
     bool isFile() const { return false; }
     bool isDir() const { return false; }
 };
 
-class QStandardPaths
-{
-public:
+class QStandardPaths {
+  public:
     enum StandardLocation { AppDataLocation = 1, DataLocation = 2, HomeLocation = 3 };
     static QString writableLocation( StandardLocation ) { return QString(); }
     static QStringList standardLocations( StandardLocation ) { return QStringList(); }
 };
 
 // ---- QGuiApplication (stub; the wasm entry does not need a widget window) ---
-class QGuiApplication
-{
-public:
+class QGuiApplication {
+  public:
     QGuiApplication( int &, char ** ) {}
 };
 
 // ---- minimal JSON (used by layout_json) ------------------------------------
 class QJsonArray;
 class QJsonObject;
-class QJsonValue
-{
-public:
+class QJsonValue {
+  public:
     enum Type { Null, Bool, Double, String, Array, Object };
     QJsonValue() : _t( Null ), _b( false ), _d( 0 ) {}
     QJsonValue( bool b ) : _t( Bool ), _b( b ), _d( 0 ) {}
@@ -876,9 +891,8 @@ public:
     std::map<std::string, QJsonValue> _obj;
 };
 
-class QJsonArray
-{
-public:
+class QJsonArray {
+  public:
     int size() const { return ( int )_v.size(); }
     bool isEmpty() const { return _v.empty(); }
     const QJsonValue & at( int i ) const { return _v[( size_t )i]; }
@@ -889,9 +903,8 @@ public:
     std::vector<QJsonValue> _v;
 };
 
-class QJsonObject
-{
-public:
+class QJsonObject {
+  public:
     bool contains( const QString & k ) const { return _o.find( k.toStdString() ) != _o.end(); }
     void insert( const QString & k, const QJsonValue & v ) { _o[k.toStdString()] = v; }
     QJsonValue value( const QString & k ) const
@@ -911,9 +924,8 @@ public:
     std::map<std::string, QJsonValue> _o;
 };
 
-class QJsonParseError
-{
-public:
+class QJsonParseError {
+  public:
     enum ParseError {
         NoError = 0,
         IllegalValue,
@@ -931,9 +943,8 @@ public:
     QString errorString() const { return QString( "json parse error" ); }
 };
 
-class QJsonDocument
-{
-public:
+class QJsonDocument {
+  public:
     enum JsonFormat { Compact = 0, Indented = 1 };
     QJsonDocument() = default;
     explicit QJsonDocument( const QJsonObject & o ) { _v = QJsonValue( o ); }
@@ -951,7 +962,7 @@ public:
     QJsonValue _v;
     bool _parse( const std::string & s, QJsonParseError * err );
 
-private:
+  private:
     size_t _pos = 0;
     const std::string * _src = nullptr;
     void skipWs();

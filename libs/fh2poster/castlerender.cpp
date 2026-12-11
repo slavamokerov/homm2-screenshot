@@ -49,14 +49,7 @@ enum Build : uint32_t {
 };
 
 // Race bitmasks.
-enum Race : uint32_t {
-    R_KNGT = 0x01,
-    R_BARB = 0x02,
-    R_SORC = 0x04,
-    R_WRLK = 0x08,
-    R_WZRD = 0x10,
-    R_NECR = 0x20
-};
+enum Race : uint32_t { R_KNGT = 0x01, R_BARB = 0x02, R_SORC = 0x04, R_WRLK = 0x08, R_WZRD = 0x10, R_NECR = 0x20 };
 
 const char * townBkgIcn( uint32_t race )
 {
@@ -106,8 +99,7 @@ const char * buildingIcn( uint32_t building, uint32_t race )
         case D_MONSTER6: return "TWNBDW_5.ICN";
         default: break;
         }
-    }
-    else if ( race == R_KNGT ) {
+    } else if ( race == R_KNGT ) {
         switch ( building ) {
         case B_CASTLE: return "TWNKCSTL.ICN";
         case B_TENT: return "TWNKTENT.ICN";
@@ -141,8 +133,7 @@ const char * buildingIcn( uint32_t building, uint32_t race )
         case D_UPGRADE6: return "TWNKUP_5.ICN";
         default: break;
         }
-    }
-    else if ( race == R_NECR ) {
+    } else if ( race == R_NECR ) {
         switch ( building ) {
         case B_CASTLE: return "TWNNCSTL.ICN";
         case B_TENT: return "TWNNTENT.ICN";
@@ -175,8 +166,7 @@ const char * buildingIcn( uint32_t building, uint32_t race )
         case D_MONSTER6: return "TWNNDW_5.ICN";
         default: break;
         }
-    }
-    else if ( race == R_SORC ) {
+    } else if ( race == R_SORC ) {
         switch ( building ) {
         case B_CASTLE: return "TWNSCSTL.ICN";
         case B_TENT: return "TWNSTENT.ICN";
@@ -208,8 +198,7 @@ const char * buildingIcn( uint32_t building, uint32_t race )
         case D_MONSTER6: return "TWNSDW_5.ICN";
         default: break;
         }
-    }
-    else if ( race == R_WRLK ) {
+    } else if ( race == R_WRLK ) {
         switch ( building ) {
         case B_CASTLE: return "TWNWCSTL.ICN";
         case B_TENT: return "TWNWTENT.ICN";
@@ -241,8 +230,7 @@ const char * buildingIcn( uint32_t building, uint32_t race )
         case D_UPGRADE7: return "TWNWUP5B.ICN";
         default: break;
         }
-    }
-    else if ( race == R_WZRD ) {
+    } else if ( race == R_WZRD ) {
         switch ( building ) {
         case B_CASTLE: return "TWNZCSTL.ICN";
         case B_TENT: return "TWNZTENT.ICN";
@@ -290,8 +278,7 @@ int mageGuildIndex( uint32_t building, uint32_t race )
         case B_MAGEGUILD5: return 24;
         default: break;
         }
-    }
-    else {
+    } else {
         switch ( building ) {
         case B_MAGEGUILD2: return 1;
         case B_MAGEGUILD3: return 2;
@@ -307,35 +294,35 @@ int mageGuildIndex( uint32_t building, uint32_t race )
 const std::vector<uint32_t> & buildingOrder( uint32_t race )
 {
     static const std::vector<uint32_t> kngt = {
-        B_TENT, B_WEL2, B_CASTLE, B_SPEC, B_CAPTAIN, B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, B_MARKETPLACE, D_MONSTER2, D_UPGRADE2,
-        B_THIEVESGUILD, B_TAVERN, B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4, B_MAGEGUILD5, D_MONSTER5, D_UPGRADE5,
-        D_MONSTER6, D_UPGRADE6, D_MONSTER1, D_MONSTER3, D_UPGRADE3, D_MONSTER4, D_UPGRADE4, B_WELL, B_SHIPYARD, B_STATUE
-    };
+        B_TENT,        B_WEL2,       B_CASTLE,   B_SPEC,         B_CAPTAIN,  B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,
+        B_MARKETPLACE, D_MONSTER2,   D_UPGRADE2, B_THIEVESGUILD, B_TAVERN,   B_MAGEGUILD1, B_MAGEGUILD2,  B_MAGEGUILD3,
+        B_MAGEGUILD4,  B_MAGEGUILD5, D_MONSTER5, D_UPGRADE5,     D_MONSTER6, D_UPGRADE6,   D_MONSTER1,    D_MONSTER3,
+        D_UPGRADE3,    D_MONSTER4,   D_UPGRADE4, B_WELL,         B_SHIPYARD, B_STATUE };
     static const std::vector<uint32_t> barb = {
-        B_SPEC, B_WEL2, D_MONSTER6, B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4, B_MAGEGUILD5, B_CAPTAIN, B_TENT,
-        B_CASTLE, B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, D_MONSTER3, B_THIEVESGUILD, D_MONSTER1, B_MARKETPLACE, D_MONSTER2,
-        D_UPGRADE2, B_TAVERN, D_MONSTER4, D_UPGRADE4, D_MONSTER5, D_UPGRADE5, B_WELL, B_STATUE, B_SHIPYARD
-    };
+        B_SPEC,       B_WEL2,         D_MONSTER6, B_MAGEGUILD1,  B_MAGEGUILD2, B_MAGEGUILD3,  B_MAGEGUILD4,
+        B_MAGEGUILD5, B_CAPTAIN,      B_TENT,     B_CASTLE,      B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,
+        D_MONSTER3,   B_THIEVESGUILD, D_MONSTER1, B_MARKETPLACE, D_MONSTER2,   D_UPGRADE2,    B_TAVERN,
+        D_MONSTER4,   D_UPGRADE4,     D_MONSTER5, D_UPGRADE5,    B_WELL,       B_STATUE,      B_SHIPYARD };
     static const std::vector<uint32_t> sorc = {
-        B_SPEC, D_MONSTER6, B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4, B_MAGEGUILD5, B_CAPTAIN, B_TENT, B_CASTLE,
-        B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, D_MONSTER3, D_UPGRADE3, B_SHIPYARD, B_MARKETPLACE, D_MONSTER2, D_UPGRADE2,
-        B_THIEVESGUILD, D_MONSTER1, B_TAVERN, B_STATUE, B_WEL2, D_MONSTER4, D_UPGRADE4, B_WELL, D_MONSTER5
-    };
+        B_SPEC,     D_MONSTER6, B_MAGEGUILD1,  B_MAGEGUILD2, B_MAGEGUILD3,  B_MAGEGUILD4,   B_MAGEGUILD5,
+        B_CAPTAIN,  B_TENT,     B_CASTLE,      B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,         D_MONSTER3,
+        D_UPGRADE3, B_SHIPYARD, B_MARKETPLACE, D_MONSTER2,   D_UPGRADE2,    B_THIEVESGUILD, D_MONSTER1,
+        B_TAVERN,   B_STATUE,   B_WEL2,        D_MONSTER4,   D_UPGRADE4,    B_WELL,         D_MONSTER5 };
     static const std::vector<uint32_t> wrlk = {
-        D_MONSTER5, D_MONSTER3, B_TENT, B_CASTLE, B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, B_CAPTAIN, B_SHIPYARD, B_MAGEGUILD1,
-        B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4, B_MAGEGUILD5, B_TAVERN, B_THIEVESGUILD, B_MARKETPLACE, B_STATUE, D_MONSTER1,
-        B_WEL2, B_SPEC, D_MONSTER4, D_UPGRADE4, D_MONSTER2, D_MONSTER6, D_UPGRADE6, D_UPGRADE7, B_WELL
-    };
+        D_MONSTER5, D_MONSTER3,     B_TENT,        B_CASTLE,     B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,
+        B_CAPTAIN,  B_SHIPYARD,     B_MAGEGUILD1,  B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4,  B_MAGEGUILD5,
+        B_TAVERN,   B_THIEVESGUILD, B_MARKETPLACE, B_STATUE,     D_MONSTER1,   B_WEL2,        B_SPEC,
+        D_MONSTER4, D_UPGRADE4,     D_MONSTER2,    D_MONSTER6,   D_UPGRADE6,   D_UPGRADE7,    B_WELL };
     static const std::vector<uint32_t> wzrd = {
-        D_MONSTER6, D_UPGRADE6, B_TENT, B_CASTLE, B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, B_CAPTAIN, D_MONSTER2, B_THIEVESGUILD,
-        B_TAVERN, B_SHIPYARD, B_WELL, D_MONSTER3, D_UPGRADE3, D_MONSTER5, D_UPGRADE5, B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3,
-        B_MAGEGUILD4, B_MAGEGUILD5, B_SPEC, B_STATUE, D_MONSTER1, D_MONSTER4, B_MARKETPLACE, B_WEL2
-    };
+        D_MONSTER6,   D_UPGRADE6, B_TENT,         B_CASTLE,     B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,
+        B_CAPTAIN,    D_MONSTER2, B_THIEVESGUILD, B_TAVERN,     B_SHIPYARD,   B_WELL,        D_MONSTER3,
+        D_UPGRADE3,   D_MONSTER5, D_UPGRADE5,     B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3,  B_MAGEGUILD4,
+        B_MAGEGUILD5, B_SPEC,     B_STATUE,       D_MONSTER1,   D_MONSTER4,   B_MARKETPLACE, B_WEL2 };
     static const std::vector<uint32_t> necr = {
-        B_SPEC, B_SHRINE, B_TENT, B_CASTLE, B_LEFTTURRET, B_RIGHTTURRET, B_MOAT, B_CAPTAIN, D_MONSTER6, D_MONSTER1,
-        B_THIEVESGUILD, D_MONSTER3, D_UPGRADE3, D_MONSTER5, D_UPGRADE5, D_MONSTER2, D_UPGRADE2, D_MONSTER4, D_UPGRADE4,
-        B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3, B_MAGEGUILD4, B_MAGEGUILD5, B_SHIPYARD, B_WEL2, B_MARKETPLACE, B_STATUE, B_WELL
-    };
+        B_SPEC,     B_SHRINE,   B_TENT,         B_CASTLE,     B_LEFTTURRET, B_RIGHTTURRET, B_MOAT,       B_CAPTAIN,
+        D_MONSTER6, D_MONSTER1, B_THIEVESGUILD, D_MONSTER3,   D_UPGRADE3,   D_MONSTER5,    D_UPGRADE5,   D_MONSTER2,
+        D_UPGRADE2, D_MONSTER4, D_UPGRADE4,     B_MAGEGUILD1, B_MAGEGUILD2, B_MAGEGUILD3,  B_MAGEGUILD4, B_MAGEGUILD5,
+        B_SHIPYARD, B_WEL2,     B_MARKETPLACE,  B_STATUE,     B_WELL };
 
     switch ( race ) {
     case R_KNGT: return kngt;
@@ -385,15 +372,13 @@ int colorLength( int colorMask )
 // ICN files whose flag colors depend on the castle owner (ui_castle.cpp).
 bool isColorDependent( const std::string & name )
 {
-    return name == "TWNZCSTL.ICN" || name == "TWNKCSTL.ICN" || name == "TWNKDW_4.ICN" || name == "TWNKUP_4.ICN" || name == "TWNKLTUR.ICN"
-           || name == "TWNKRTUR.ICN";
+    return name == "TWNZCSTL.ICN" || name == "TWNKCSTL.ICN" || name == "TWNKDW_4.ICN" || name == "TWNKUP_4.ICN" ||
+           name == "TWNKLTUR.ICN" || name == "TWNKRTUR.ICN";
 }
 
 } // namespace
 
-CastleRender::CastleRender( const fh2::Assets & assets )
-    : _a( assets )
-{}
+CastleRender::CastleRender( const fh2::Assets & assets ) : _a( assets ) {}
 
 int CastleRender::contentHeight( const fh2::WorldCastle & castle ) const
 {
@@ -482,7 +467,8 @@ QImage CastleRender::render( const fh2::WorldCastle & castle ) const
             tp.drawImage( sprite.offsetX, sprite.offsetY, im );
         }
     }
-    const QImage town = townBuf.scaled( cardW, std::max( 1, th * cardW / tw ), Qt::IgnoreAspectRatio, Qt::FastTransformation );
+    const QImage town =
+        townBuf.scaled( cardW, std::max( 1, th * cardW / tw ), Qt::IgnoreAspectRatio, Qt::FastTransformation );
 
     const int viewW = cardW;
     const int viewH = town.height() + 8 + slot + 8 + 24; // town + garrison + name line
@@ -506,12 +492,14 @@ QImage CastleRender::render( const fh2::WorldCastle & castle ) const
         const fh2::IcnSprite & monster = _a.icnSprite( "MONS32.ICN", mid - 1 );
         if ( monster.isNull() )
             continue;
-        p.drawImage( sx + ( slot - monster.image.width() ) / 2, y0 + ( slot - monster.image.height() ) / 2, monster.image );
+        p.drawImage( sx + ( slot - monster.image.width() ) / 2, y0 + ( slot - monster.image.height() ) / 2,
+                     monster.image );
         if ( castle.garrisonCount[i] != 0 ) {
             fh2::GameFont font( &_a );
             if ( font.valid() ) {
                 const QString count = QString::number( castle.garrisonCount[i] );
-                font.drawText( p, sx + slot - font.textWidth( count, fh2::GameFont::Size::SMALL ) - 2, y0 + slot - font.lineHeight( fh2::GameFont::Size::SMALL ) + 1, count,
+                font.drawText( p, sx + slot - font.textWidth( count, fh2::GameFont::Size::SMALL ) - 2,
+                               y0 + slot - font.lineHeight( fh2::GameFont::Size::SMALL ) + 1, count,
                                fh2::GameFont::Size::SMALL, fh2::GameFont::Color::WHITE );
             }
         }

@@ -15,12 +15,12 @@ namespace {
 
 int failures = 0;
 
-#define CHECK( cond, msg )                                                                                                        \
-    do {                                                                                                                          \
-        if ( !( cond ) ) {                                                                                                        \
-            std::printf( "FAIL: %s\n", msg );                                                                                      \
-            ++failures;                                                                                                           \
-        }                                                                                                                         \
+#define CHECK( cond, msg )                                                                                             \
+    do {                                                                                                               \
+        if ( !( cond ) ) {                                                                                             \
+            std::printf( "FAIL: %s\n", msg );                                                                          \
+            ++failures;                                                                                                \
+        }                                                                                                              \
     } while ( 0 )
 
 void checkHomm2Save( const std::string & path )
@@ -45,7 +45,8 @@ void checkHomm2Save( const std::string & path )
         CHECK( w.width > 0 && w.height > 0, "map size is positive" );
         CHECK( static_cast<int>( w.tiles.size() ) == w.width * w.height, "tile count is width*height" );
         CHECK( w.day >= 1 && w.month >= 1, "world date is plausible" );
-        CHECK( save.mapInfo().width == w.width && save.mapInfo().height == w.height, "header map size matches the world" );
+        CHECK( save.mapInfo().width == w.width && save.mapInfo().height == w.height,
+               "header map size matches the world" );
         CHECK( !save.mapInfo().name.empty(), "map name present in the header" );
 
         int activeHeroes = 0;
@@ -54,11 +55,11 @@ void checkHomm2Save( const std::string & path )
                 ++activeHeroes;
         CHECK( activeHeroes >= 0, "hero list parsed" );
 
-        std::printf( "  converted -> saves %zu bytes, map %dx%d, heroes %zu/%zu, castles %zu, kingdoms %zu, day %u/%u/%u, name '%s'\n",
-                     savBytes.size(), w.width, w.height, static_cast<size_t>( activeHeroes ), w.heroes.size(), w.castles.size(), w.kingdoms.size(),
-                     w.day, w.week, w.month, save.mapInfo().name.c_str() );
-    }
-    catch ( const std::exception & e ) {
+        std::printf( "  converted -> saves %zu bytes, map %dx%d, heroes %zu/%zu, castles %zu, kingdoms %zu, day "
+                     "%u/%u/%u, name '%s'\n",
+                     savBytes.size(), w.width, w.height, static_cast<size_t>( activeHeroes ), w.heroes.size(),
+                     w.castles.size(), w.kingdoms.size(), w.day, w.week, w.month, save.mapInfo().name.c_str() );
+    } catch ( const std::exception & e ) {
         std::printf( "FAIL: %s: %s\n", path.c_str(), e.what() );
         ++failures;
     }

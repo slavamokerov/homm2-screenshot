@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include <zlib.h>
@@ -43,11 +44,6 @@ inline uint32_t blendPixel( uint32_t a, uint32_t b ) // Qt-compatible source-ove
     const uint32_t g = std::min<uint32_t>( 255, ( pg * 255 + outA / 2 ) / outA );
     const uint32_t bl = std::min<uint32_t>( 255, ( pb * 255 + outA / 2 ) / outA );
     return ( outA << 24 ) | ( r << 16 ) | ( g << 8 ) | bl;
-}
-
-inline uint32_t clampTo( int v, int lo, int hi )
-{
-    return v < lo ? ( uint32_t )lo : ( v > hi ? ( uint32_t )hi : ( uint32_t )v );
 }
 
 bool writePng( const uint8_t * rgba, int w, int h, const std::string & fileName )
@@ -106,20 +102,26 @@ std::vector<uint8_t> encodePng( const uint8_t * rgba, int w, int h )
     out.insert( out.end(), sig, sig + 8 );
 
     uint8_t ihdr[13];
-    ihdr[0] = ( uint8_t )( w >> 24 ); ihdr[1] = ( uint8_t )( w >> 16 ); ihdr[2] = ( uint8_t )( w >> 8 ); ihdr[3] = ( uint8_t )w;
-    ihdr[4] = ( uint8_t )( h >> 24 ); ihdr[5] = ( uint8_t )( h >> 16 ); ihdr[6] = ( uint8_t )( h >> 8 ); ihdr[7] = ( uint8_t )h;
-    ihdr[8] = 8;   // bit depth
-    ihdr[9] = 6;   // color type: RGBA
-    ihdr[10] = 0;  // compression
-    ihdr[11] = 0;  // filter
-    ihdr[12] = 0;  // interlace
+    ihdr[0] = ( uint8_t )( static_cast<uint32_t>( w ) >> 24 );
+    ihdr[1] = ( uint8_t )( static_cast<uint32_t>( w ) >> 16 );
+    ihdr[2] = ( uint8_t )( static_cast<uint32_t>( w ) >> 8 );
+    ihdr[3] = ( uint8_t )w;
+    ihdr[4] = ( uint8_t )( static_cast<uint32_t>( h ) >> 24 );
+    ihdr[5] = ( uint8_t )( static_cast<uint32_t>( h ) >> 16 );
+    ihdr[6] = ( uint8_t )( static_cast<uint32_t>( h ) >> 8 );
+    ihdr[7] = ( uint8_t )h;
+    ihdr[8] = 8; // bit depth
+    ihdr[9] = 6; // color type: RGBA
+    ihdr[10] = 0; // compression
+    ihdr[11] = 0; // filter
+    ihdr[12] = 0; // interlace
+    uint8_t e[12];
     uint8_t c[25];
     chunk( c, "IHDR", ihdr, 13 );
     out.insert( out.end(), c, c + 25 );
     std::vector<uint8_t> d( 8 + zlen + 4 );
     chunk( d.data(), "IDAT", z.data(), zlen );
     out.insert( out.end(), d.begin(), d.end() );
-    uint8_t e[12];
     chunk( e, "IEND", nullptr, 0 );
     out.insert( out.end(), e, e + 12 );
     return out;
@@ -161,8 +163,7 @@ std::vector<uint8_t> encodeIndexedPng( const std::vector<uint8_t> & idx, const s
     // PNG tRNS needs one alpha per palette entry, padded to 255.
     if ( anyAlpha ) {
         trns.resize( n, 0xFF );
-    }
-    else {
+    } else {
         trns.clear();
     }
 
@@ -184,7 +185,8 @@ std::vector<uint8_t> encodeIndexedPng( const std::vector<uint8_t> & idx, const s
                 crc = ( crc >> 1 ) ^ ( 0xEDB88320u & -( crc & 1 ) );
         }
         crc = crc ^ 0xFFFFFFFFu;
-        const uint8_t tail[4] = { ( uint8_t )( crc >> 24 ), ( uint8_t )( crc >> 16 ), ( uint8_t )( crc >> 8 ), ( uint8_t )crc };
+        const uint8_t tail[4] = { ( uint8_t )( crc >> 24 ), ( uint8_t )( crc >> 16 ), ( uint8_t )( crc >> 8 ),
+                                  ( uint8_t )crc };
         out.insert( out.end(), tail, tail + 4 );
     };
 
@@ -194,19 +196,24 @@ std::vector<uint8_t> encodeIndexedPng( const std::vector<uint8_t> & idx, const s
     out.insert( out.end(), sig, sig + 8 );
 
     uint8_t ihdr[13];
-    ihdr[0] = ( uint8_t )( w >> 24 ); ihdr[1] = ( uint8_t )( w >> 16 ); ihdr[2] = ( uint8_t )( w >> 8 ); ihdr[3] = ( uint8_t )w;
-    ihdr[4] = ( uint8_t )( h >> 24 ); ihdr[5] = ( uint8_t )( h >> 16 ); ihdr[6] = ( uint8_t )( h >> 8 ); ihdr[7] = ( uint8_t )h;
-    ihdr[8] = 8;   // bit depth
-    ihdr[9] = 3;   // color type: indexed
-    ihdr[10] = 0;  // compression
-    ihdr[11] = 0;  // filter
-    ihdr[12] = 0;  // interlace
+    ihdr[0] = ( uint8_t )( static_cast<uint32_t>( w ) >> 24 );
+    ihdr[1] = ( uint8_t )( static_cast<uint32_t>( w ) >> 16 );
+    ihdr[2] = ( uint8_t )( static_cast<uint32_t>( w ) >> 8 );
+    ihdr[3] = ( uint8_t )w;
+    ihdr[4] = ( uint8_t )( static_cast<uint32_t>( h ) >> 24 );
+    ihdr[5] = ( uint8_t )( static_cast<uint32_t>( h ) >> 16 );
+    ihdr[6] = ( uint8_t )( static_cast<uint32_t>( h ) >> 8 );
+    ihdr[7] = ( uint8_t )h;
+    ihdr[8] = 8; // bit depth
+    ihdr[9] = 3; // color type: indexed
+    ihdr[10] = 0; // compression
+    ihdr[11] = 0; // filter
+    ihdr[12] = 0; // interlace
     chunk( out, "IHDR", ihdr, 13 );
     chunk( out, "PLTE", plte.data(), plte.size() );
     if ( anyAlpha )
         chunk( out, "tRNS", trns.data(), trns.size() );
     chunk( out, "IDAT", z.data(), zlen );
-    uint8_t e[12];
     chunk( out, "IEND", nullptr, 0 );
     return out;
 }
@@ -214,20 +221,17 @@ std::vector<uint8_t> encodeIndexedPng( const std::vector<uint8_t> & idx, const s
 } // namespace
 
 // ---- QImage -----------------------------------------------------------------
-QImage::QImage( int w, int h, Format fmt )
-    : _w( w < 0 ? 0 : w ), _h( h < 0 ? 0 : h ), _fmt( fmt )
+QImage::QImage( int w, int h, Format fmt ) : _w( w < 0 ? 0 : w ), _h( h < 0 ? 0 : h ), _fmt( fmt )
 {
     const size_t n = ( size_t )_w * _h;
     if ( isRgb() ) {
         _argb.assign( n, 0 ); // transparent ARGB32
         _idx.clear();
-    }
-    else if ( _fmt == Format_Indexed8 ) {
+    } else if ( _fmt == Format_Indexed8 ) {
         _idx.assign( n, 0 );
         _ct.assign( 256, 0xFFFFFFFFu );
         _argb.clear();
-    }
-    else {
+    } else {
         _fmt = Format_Invalid;
         _idx.clear();
         _argb.clear();
@@ -252,10 +256,7 @@ void QImage::setPixel( int x, int y, uint32_t v )
         _idx[( size_t )y * _w + x] = ( uint8_t )v;
 }
 
-void QImage::setPixelColor( int x, int y, const QColor & c )
-{
-    setPixel( x, y, c.rgba() );
-}
+void QImage::setPixelColor( int x, int y, const QColor & c ) { setPixel( x, y, c.rgba() ); }
 
 QColor QImage::pixelColor( int x, int y ) const
 {
@@ -270,10 +271,7 @@ QColor QImage::pixelColor( int x, int y ) const
     return QColor( 0, 0, 0, 0 );
 }
 
-uint32_t QImage::pixel( int x, int y ) const
-{
-    return pixelColor( x, y ).rgba();
-}
+uint32_t QImage::pixel( int x, int y ) const { return pixelColor( x, y ).rgba(); }
 
 int QImage::pixelIndex( int x, int y ) const
 {
@@ -303,18 +301,27 @@ int QImage::bytesPerLine() const { return _w * 4; }
 QImage QImage::copy( int x, int y, int w, int h ) const
 {
     QImage out;
-    if ( x < 0 ) { w += x; x = 0; }
-    if ( y < 0 ) { h += y; y = 0; }
+    if ( x < 0 ) {
+        w += x;
+        x = 0;
+    }
+    if ( y < 0 ) {
+        h += y;
+        y = 0;
+    }
     if ( w <= 0 || h <= 0 || x >= _w || y >= _h )
         return out;
-    if ( x + w > _w ) w = _w - x;
-    if ( y + h > _h ) h = _h - y;
+    if ( x + w > _w )
+        w = _w - x;
+    if ( y + h > _h )
+        h = _h - y;
     w = std::max( 0, w );
     h = std::max( 0, h );
     out = QImage( w, h, _fmt );
     for ( int yy = 0; yy < h; ++yy ) {
         if ( isRgb() )
-            memcpy( out._argb.data() + ( size_t )yy * w, _argb.data() + ( size_t )( y + yy ) * _w + x, sizeof( uint32_t ) * w );
+            memcpy( out._argb.data() + ( size_t )yy * w, _argb.data() + ( size_t )( y + yy ) * _w + x,
+                    sizeof( uint32_t ) * w );
         else if ( _fmt == Format_Indexed8 )
             memcpy( out._idx.data() + ( size_t )yy * w, _idx.data() + ( size_t )( y + yy ) * _w + x, w );
     }
@@ -353,12 +360,21 @@ QImage QImage::scaled( int w, int h, Qt::AspectRatioMode aspect, Qt::Transformat
         const double srcA = ( double )_w / _h;
         const double winA = ( double )w / h;
         if ( aspect == Qt::KeepAspectRatio ) {
-            if ( winA > srcA ) { dw = ( int )( h * srcA + 0.5 ); dh = h; }
-            else { dw = w; dh = ( int )( w / srcA + 0.5 ); }
-        }
-        else {
-            if ( winA > srcA ) { dw = w; dh = ( int )( w / srcA + 0.5 ); }
-            else { dw = ( int )( h * srcA + 0.5 ); dh = h; }
+            if ( winA > srcA ) {
+                dw = ( int )( h * srcA + 0.5 );
+                dh = h;
+            } else {
+                dw = w;
+                dh = ( int )( w / srcA + 0.5 );
+            }
+        } else {
+            if ( winA > srcA ) {
+                dw = w;
+                dh = ( int )( w / srcA + 0.5 );
+            } else {
+                dw = ( int )( h * srcA + 0.5 );
+                dh = h;
+            }
         }
     }
     dw = std::max( 1, dw );
@@ -417,7 +433,7 @@ void QPainter::blend( int dx, int dy, const QImage & src, int sx, int sy, int sw
     if ( !_img || src.isNull() || dw <= 0 || dh <= 0 )
         return;
     QImage * dst = _img;
-    const QImage sub = src.copy( sx, sy, sw, sh );   // honour the source sub-rect
+    const QImage sub = src.copy( sx, sy, sw, sh ); // honour the source sub-rect
     const QImage s2 = sub.scaled( dw, dh, Qt::IgnoreAspectRatio, Qt::FastTransformation );
     for ( int y = 0; y < dh; ++y ) {
         const int ty = dy + y;
@@ -529,17 +545,21 @@ void QPainter::drawLine( int x1, int y1, int x2, int y2 )
         if ( x1 == x2 && y1 == y2 )
             break;
         const int e2 = 2 * err;
-        if ( e2 >= dy ) { err += dy; x1 += sx; }
-        if ( e2 <= dx ) { err += dx; y1 += sy; }
+        if ( e2 >= dy ) {
+            err += dy;
+            x1 += sx;
+        }
+        if ( e2 <= dx ) {
+            err += dx;
+            y1 += sy;
+        }
     }
 }
 
 // ---- QJson (minimal parser, used by layout_json) ---------------------------
-QJsonValue::QJsonValue( const QJsonArray & a )
-    : _t( Array ), _b( false ), _d( 0 ), _arr( a._v ) {}
+QJsonValue::QJsonValue( const QJsonArray & a ) : _t( Array ), _b( false ), _d( 0 ), _arr( a._v ) {}
 
-QJsonValue::QJsonValue( const QJsonObject & o )
-    : _t( Object ), _b( false ), _d( 0 ), _obj( o._o ) {}
+QJsonValue::QJsonValue( const QJsonObject & o ) : _t( Object ), _b( false ), _d( 0 ), _obj( o._o ) {}
 
 QJsonArray QJsonValue::toArray() const
 {
@@ -589,19 +609,28 @@ bool QJsonDocument::parseString( std::string & out )
                 unsigned int cp = 0;
                 for ( int k = 0; k < 4 && _pos < _src->size(); ++k ) {
                     const char h = ( *_src )[_pos++];
-                    int d = ( h >= '0' && h <= '9' ) ? h - '0' : ( ( h >= 'a' && h <= 'f' ) ? h - 'a' + 10 : ( h >= 'A' && h <= 'F' ? h - 'A' + 10 : 0 ) );
+                    int d =
+                        ( h >= '0' && h <= '9' )
+                            ? h - '0'
+                            : ( ( h >= 'a' && h <= 'f' ) ? h - 'a' + 10 : ( h >= 'A' && h <= 'F' ? h - 'A' + 10 : 0 ) );
                     cp = ( cp << 4 ) | ( unsigned int )d;
                 }
                 // Encode as UTF-8 into the UTF-8 std::string.
-                if ( cp < 0x80 ) out += ( char )cp;
-                else if ( cp < 0x800 ) { out += ( char )( 0xC0 | ( cp >> 6 ) ); out += ( char )( 0x80 | ( cp & 0x3F ) ); }
-                else { out += ( char )( 0xE0 | ( cp >> 12 ) ); out += ( char )( 0x80 | ( ( cp >> 6 ) & 0x3F ) ); out += ( char )( 0x80 | ( cp & 0x3F ) ); }
+                if ( cp < 0x80 )
+                    out += ( char )cp;
+                else if ( cp < 0x800 ) {
+                    out += ( char )( 0xC0 | ( cp >> 6 ) );
+                    out += ( char )( 0x80 | ( cp & 0x3F ) );
+                } else {
+                    out += ( char )( 0xE0 | ( cp >> 12 ) );
+                    out += ( char )( 0x80 | ( ( cp >> 6 ) & 0x3F ) );
+                    out += ( char )( 0x80 | ( cp & 0x3F ) );
+                }
                 break;
             }
             default: out += e; break;
             }
-        }
-        else
+        } else
             out += c;
     }
     return false;
@@ -636,7 +665,9 @@ bool QJsonDocument::parseValue( QJsonValue & out )
     }
     // number
     size_t start = _pos;
-    while ( _pos < _src->size() && ( ( *_src )[_pos] == '-' || ( *_src )[_pos] == '+' || ( *_src )[_pos] == '.' || ( ( *_src )[_pos] >= '0' && ( *_src )[_pos] <= '9' ) || ( *_src )[_pos] == 'e' || ( *_src )[_pos] == 'E' ) )
+    while ( _pos < _src->size() && ( ( *_src )[_pos] == '-' || ( *_src )[_pos] == '+' || ( *_src )[_pos] == '.' ||
+                                     ( ( *_src )[_pos] >= '0' && ( *_src )[_pos] <= '9' ) || ( *_src )[_pos] == 'e' ||
+                                     ( *_src )[_pos] == 'E' ) )
         ++_pos;
     if ( _pos == start )
         return false;
@@ -747,8 +778,7 @@ void jsonEscape( const std::string & s, std::string & out )
                 char b[8];
                 std::snprintf( b, sizeof b, "\\u%04x", ( unsigned char )c );
                 out += b;
-            }
-            else
+            } else
                 out += c;
         }
     }
@@ -774,12 +804,16 @@ void jsonValueStr( const QJsonValue & v, bool indent, int depth, std::string & o
         out += "[";
         const QJsonArray a = v.toArray();
         for ( int i = 0; i < a.size(); ++i ) {
-            if ( indent ) out += nl + pad2;
-            else if ( i ) out += ",";
+            if ( indent )
+                out += nl + pad2;
+            else if ( i )
+                out += ",";
             jsonValueStr( a.at( i ), indent, depth + 1, out );
-            if ( !indent && i + 1 < a.size() ) out += ",";
+            if ( !indent && i + 1 < a.size() )
+                out += ",";
         }
-        if ( indent ) out += nl + pad;
+        if ( indent )
+            out += nl + pad;
         out += "]";
         break;
     }
@@ -788,15 +822,19 @@ void jsonValueStr( const QJsonValue & v, bool indent, int depth, std::string & o
         const QJsonObject o = v.toObject();
         bool first = true;
         for ( const auto & kv : o._o ) {
-            if ( indent ) out += ( first ? nl + pad2 : ",\n" + pad2 );
-            else if ( !first ) out += ",";
+            if ( indent )
+                out += ( first ? nl + pad2 : ",\n" + pad2 );
+            else if ( !first )
+                out += ",";
             jsonEscape( kv.first, out );
             out += ":";
-            if ( indent ) out += " ";
+            if ( indent )
+                out += " ";
             jsonValueStr( kv.second, indent, depth + 1, out );
             first = false;
         }
-        if ( indent ) out += nl + pad;
+        if ( indent )
+            out += nl + pad;
         out += "}";
         break;
     }
@@ -822,4 +860,17 @@ std::vector<uint8_t> QImage::toPng() const
 }
 #include "rastercompat.hpp"
 void QPainter::save() { _stack.push_back( Saved( _sx, _sy, _tx, _ty, _comp, _pen, _brush ) ); }
-void QPainter::restore() { if ( !_stack.empty() ) { Saved s = _stack.back(); _stack.pop_back(); _sx = s.sx; _sy = s.sy; _tx = s.tx; _ty = s.ty; _comp = s.comp; _pen = s.pen; _brush = s.brush; } }
+void QPainter::restore()
+{
+    if ( !_stack.empty() ) {
+        Saved s = _stack.back();
+        _stack.pop_back();
+        _sx = s.sx;
+        _sy = s.sy;
+        _tx = s.tx;
+        _ty = s.ty;
+        _comp = s.comp;
+        _pen = s.pen;
+        _brush = s.brush;
+    }
+}

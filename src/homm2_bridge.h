@@ -27,6 +27,7 @@ bool isHomm2SaveBytes( const std::vector<uint8_t> & data );
 bool loadHomm2SaveToSavBytes( const std::string & srcPath, std::vector<uint8_t> & savBytes, std::string & error );
 
 // Same, but the source save comes from memory (WASM path).
-bool loadHomm2SaveToSavBytesFromBytes( const std::vector<uint8_t> & data, std::vector<uint8_t> & savBytes, std::string & error );
+bool loadHomm2SaveToSavBytesFromBytes( const std::vector<uint8_t> & data, std::vector<uint8_t> & savBytes,
+                                       std::string & error );
 
 } // namespace homm2

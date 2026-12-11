@@ -57,13 +57,11 @@ layout::GridParams parseGrid( const QJsonObject & obj, bool * ok, QString * erro
         *ok = false;
         if ( error )
             *error = QStringLiteral( "grid 'aspect' must be positive" );
-    }
-    else if ( g.maxRows < 1 ) {
+    } else if ( g.maxRows < 1 ) {
         *ok = false;
         if ( error )
             *error = QStringLiteral( "grid 'maxRows' must be >= 1" );
-    }
-    else if ( g.gap < 0 || g.padding < 0 ) {
+    } else if ( g.gap < 0 || g.padding < 0 ) {
         *ok = false;
         if ( error )
             *error = QStringLiteral( "grid 'gap'/'padding' must be >= 0" );
@@ -134,7 +132,8 @@ bool layoutFromJson( const QByteArray & json, layout::LayoutParams & out, QStrin
         z.side = parseSide( zone.value( QLatin1String( "side" ) ).toString(), &ok );
         if ( !ok ) {
             if ( error )
-                *error = QStringLiteral( "zone '%1': 'side' must be top|bottom|left|right" ).arg( QString::fromStdString( z.id ) );
+                *error = QStringLiteral( "zone '%1': 'side' must be top|bottom|left|right" )
+                             .arg( QString::fromStdString( z.id ) );
             return false;
         }
 
@@ -142,17 +141,18 @@ bool layoutFromJson( const QByteArray & json, layout::LayoutParams & out, QStrin
         if ( z.single ) {
             if ( !zone.contains( QLatin1String( "singleAspect" ) ) ) {
                 if ( error )
-                    *error = QStringLiteral( "zone '%1': 'singleAspect' is required for single zones" ).arg( QString::fromStdString( z.id ) );
+                    *error = QStringLiteral( "zone '%1': 'singleAspect' is required for single zones" )
+                                 .arg( QString::fromStdString( z.id ) );
                 return false;
             }
             z.singleAspect = static_cast<float>( zone.value( QLatin1String( "singleAspect" ) ).toDouble() );
             if ( z.singleAspect <= 0.0f ) {
                 if ( error )
-                    *error = QStringLiteral( "zone '%1': 'singleAspect' must be positive" ).arg( QString::fromStdString( z.id ) );
+                    *error = QStringLiteral( "zone '%1': 'singleAspect' must be positive" )
+                                 .arg( QString::fromStdString( z.id ) );
                 return false;
             }
-        }
-        else {
+        } else {
             const QJsonValue gridValue = zone.value( QLatin1String( "grid" ) );
             if ( !gridValue.isObject() ) {
                 if ( error )
@@ -187,8 +187,7 @@ QByteArray layoutToJson( const layout::LayoutParams & params )
         if ( z.single ) {
             zone.insert( QStringLiteral( "single" ), true );
             zone.insert( QStringLiteral( "singleAspect" ), static_cast<double>( z.singleAspect ) );
-        }
-        else {
+        } else {
             zone.insert( QStringLiteral( "single" ), false );
             zone.insert( QStringLiteral( "grid" ), gridToJson( z.grid ) );
         }

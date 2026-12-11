@@ -1,7 +1,7 @@
 // Parity driver using the rastercompat mini-Qt (WASM build). Draws the SAME
 // shared scene and prints the RGBA hash + saves a PNG. Linked WITHOUT Qt.
-#include <cstdio>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 
 #include <QImage>

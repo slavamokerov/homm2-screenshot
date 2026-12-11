@@ -1,7 +1,7 @@
 // Parity driver using REAL Qt (CLI reference). Draws the shared parity scene and
 // prints the RGBA hash + saves a PNG. Linked against Qt6 via the project CMake.
-#include <cstdio>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <string>
 

@@ -31,7 +31,8 @@ inline std::vector<QRgb> buildQuantPalette( const QImage & img, int maxColors, s
 {
     hist.reserve( std::size_t( 1 ) << 20 );
     for ( int y = 0; y < img.height(); ++y ) {
-        const QRgb * row = reinterpret_cast<const QRgb *>( img.constBits() + static_cast<std::size_t>( y ) * img.bytesPerLine() );
+        const QRgb * row =
+            reinterpret_cast<const QRgb *>( img.constBits() + static_cast<std::size_t>( y ) * img.bytesPerLine() );
         for ( int x = 0; x < img.width(); ++x ) {
             QRgb c = row[x];
             if ( qAlpha( c ) < 16 )
@@ -54,8 +55,7 @@ inline std::vector<QRgb> buildQuantPalette( const QImage & img, int maxColors, s
         return pal;
     }
 
-    struct Box
-    {
+    struct Box {
         size_t begin, end;
     };
     std::vector<Box> boxes;
@@ -112,7 +112,8 @@ inline std::vector<QRgb> buildQuantPalette( const QImage & img, int maxColors, s
         }
         if ( t == 0 )
             continue;
-        pal.push_back( qRgba( static_cast<int>( r / t ), static_cast<int>( g / t ), static_cast<int>( bl / t ), static_cast<int>( a / t ) ) );
+        pal.push_back( qRgba( static_cast<int>( r / t ), static_cast<int>( g / t ), static_cast<int>( bl / t ),
+                              static_cast<int>( a / t ) ) );
     }
     return pal;
 }

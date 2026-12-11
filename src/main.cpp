@@ -1,7 +1,7 @@
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
-#include <algorithm>
 #include <unordered_map>
 #include <vector>
 
@@ -66,8 +66,7 @@ int parseInt( const std::string & s, int def )
         return def;
     try {
         return std::stoi( s );
-    }
-    catch ( ... ) {
+    } catch ( ... ) {
         return def;
     }
 }
@@ -109,12 +108,10 @@ int main( int argc, char ** argv )
         }
         save = fh2::SaveFile::loadFromBytes( args.savePath, savBytes );
         fromHomm2 = true;
-    }
-    else {
+    } else {
         try {
             save = fh2::SaveFile::load( args.savePath );
-        }
-        catch ( const std::exception & e ) {
+        } catch ( const std::exception & e ) {
             // Not an fheroes2 save — maybe an original HoMM2 save under an
             // unexpected name; fall back to the converter.
             std::vector<uint8_t> savBytes;
@@ -165,15 +162,16 @@ int main( int argc, char ** argv )
                 if ( !water && !obelisk )
                     continue;
                 if ( water ) {
-                    std::fprintf( stderr, "WATER (%d,%d) terr=%u objType=%u main[L%d t%u i%u]",
-                                  x, y, t.terrainImageIndex, obj, t.mainPart.layerType, t.mainPart.icnType, t.mainPart.icnIndex );
+                    std::fprintf( stderr, "WATER (%d,%d) terr=%u objType=%u main[L%d t%u i%u]", x, y,
+                                  t.terrainImageIndex, obj, t.mainPart.layerType, t.mainPart.icnType,
+                                  t.mainPart.icnIndex );
                     printParts( t.groundParts );
                     std::fprintf( stderr, "   top:\n" );
                     printParts( t.topParts );
-                }
-                else {
-                    std::fprintf( stderr, "OBELISK (%d,%d) terr=%u objType=%u main[L%d t%u i%u]",
-                                  x, y, t.terrainImageIndex, obj, t.mainPart.layerType, t.mainPart.icnType, t.mainPart.icnIndex );
+                } else {
+                    std::fprintf( stderr, "OBELISK (%d,%d) terr=%u objType=%u main[L%d t%u i%u]", x, y,
+                                  t.terrainImageIndex, obj, t.mainPart.layerType, t.mainPart.icnType,
+                                  t.mainPart.icnIndex );
                     printParts( t.groundParts );
                     std::fprintf( stderr, "   top:\n" );
                     printParts( t.topParts );
@@ -190,18 +188,14 @@ int main( int argc, char ** argv )
             const std::vector<int> hc = save.humanColors();
             if ( !hc.empty() ) {
                 selectedColor = hc[0];
-            }
-            else if ( !world.castles.empty() && world.castles[0].color != 0 ) {
+            } else if ( !world.castles.empty() && world.castles[0].color != 0 ) {
                 selectedColor = world.castles[0].color;
-            }
-            else if ( !world.heroes.empty() && world.heroes[0].color != 0 ) {
+            } else if ( !world.heroes.empty() && world.heroes[0].color != 0 ) {
                 selectedColor = world.heroes[0].color;
-            }
-            else {
+            } else {
                 selectedColor = 1; // Red is the default human in a skirmish.
             }
-        }
-        else if ( args.fog.rfind( "color:", 0 ) == 0 ) {
+        } else if ( args.fog.rfind( "color:", 0 ) == 0 ) {
             selectedColor = parseInt( args.fog.substr( 6 ), 0 );
         }
     }
@@ -229,7 +223,8 @@ int main( int argc, char ** argv )
 
     // Diagnostics shortcuts (dev tools).
     if ( args.crop[2] > 0 && args.crop[3] > 0 ) {
-        const QImage mapImage = fh2poster::renderMap( world, assets, mapPx, selectedColor, args.fog != "none", routeMode );
+        const QImage mapImage =
+            fh2poster::renderMap( world, assets, mapPx, selectedColor, args.fog != "none", routeMode );
         const double scale = static_cast<double>( mapPx ) / ( tiles * 32 );
         const QRect r( static_cast<int>( args.crop[0] * 32 * scale ), static_cast<int>( args.crop[1] * 32 * scale ),
                        static_cast<int>( args.crop[2] * 32 * scale ), static_cast<int>( args.crop[3] * 32 * scale ) );
@@ -255,7 +250,8 @@ int main( int argc, char ** argv )
             std::fprintf( stderr, "error: failed to write %s\n", args.out.c_str() );
             return 1;
         }
-        std::printf( "saved sprite %s[%d] %dx%d offset (%d,%d)\n", name.c_str(), idx, sp.image.width(), sp.image.height(), sp.offsetX, sp.offsetY );
+        std::printf( "saved sprite %s[%d] %dx%d offset (%d,%d)\n", name.c_str(), idx, sp.image.width(),
+                     sp.image.height(), sp.offsetX, sp.offsetY );
         return 0;
     }
 
@@ -281,7 +277,8 @@ int main( int argc, char ** argv )
             const int cy = ( i / cols ) * cellH;
             if ( !s.isNull() )
                 if ( !s.isNull() ) {
-                    QImage big = s.image.scaled( s.image.width() * 3, s.image.height() * 3, Qt::IgnoreAspectRatio, Qt::FastTransformation );
+                    QImage big = s.image.scaled( s.image.width() * 3, s.image.height() * 3, Qt::IgnoreAspectRatio,
+                                                 Qt::FastTransformation );
                     sp.drawImage( cx + ( cellW - big.width() ) / 2, cy + ( cellH - big.height() ) / 2, big );
                 }
             sp.setPen( QColor( 90, 200, 120 ) );
@@ -307,7 +304,8 @@ int main( int argc, char ** argv )
 
     if ( !args.chipDump.empty() ) {
         fh2poster::InfoChips chips( assets );
-        const int chipColor = ( args.chipDump == "resources" ) ? fh2poster::resourceColor( save, world, selectedColor ) : selectedColor;
+        const int chipColor =
+            ( args.chipDump == "resources" ) ? fh2poster::resourceColor( save, world, selectedColor ) : selectedColor;
         const QImage chip = chips.renderChip( args.chipDump, world, save.mapInfo(), chipColor, 500, 300 );
         if ( !chip.save( QString::fromStdString( args.out ) ) ) {
             std::fprintf( stderr, "error: failed to write %s\n", args.out.c_str() );
@@ -341,14 +339,15 @@ int main( int argc, char ** argv )
     if ( args.castleIndex == -1 ) {
         for ( size_t i = 0; i < world.castles.size(); ++i ) {
             const fh2::WorldCastle & c = world.castles[i];
-            std::printf( "  castle[%zu] '%s' color %u race %02x at (%d,%d) bld %08x garrison %d\n", i, c.name.c_str(), c.color, c.race, c.x, c.y,
-                         c.constructedBuildings, c.garrisonMonsterId[0] );
+            std::printf( "  castle[%zu] '%s' color %u race %02x at (%d,%d) bld %08x garrison %d\n", i, c.name.c_str(),
+                         c.color, c.race, c.x, c.y, c.constructedBuildings, c.garrisonMonsterId[0] );
         }
         return 0;
     }
     if ( args.castleIndex >= 0 ) {
         if ( args.castleIndex >= static_cast<int>( world.castles.size() ) ) {
-            std::fprintf( stderr, "error: castle index %d out of range (%zu castles)\n", args.castleIndex, world.castles.size() );
+            std::fprintf( stderr, "error: castle index %d out of range (%zu castles)\n", args.castleIndex,
+                          world.castles.size() );
             return 1;
         }
         fh2poster::CastleRender castleRender( assets );
@@ -381,11 +380,11 @@ int main( int argc, char ** argv )
             const fh2::RouteStep & last = h.route.steps.back();
             const int dest = last.from + stepDelta( last.direction );
             const uint16_t objType = ( dest >= 0 && dest < tiles * tiles ) ? world.tiles[dest].mainObjectType : 0;
-            std::printf( "  route: hero %d (color %d) at (%d,%d), %zu steps, hidden=%d, dest (%d,%d) obj %u\n", h.id, h.color, h.centerX, h.centerY,
-                         h.route.steps.size(), h.route.hide ? 1 : 0, dest % tiles, dest / tiles, objType );
+            std::printf( "  route: hero %d (color %d) at (%d,%d), %zu steps, hidden=%d, dest (%d,%d) obj %u\n", h.id,
+                         h.color, h.centerX, h.centerY, h.route.steps.size(), h.route.hide ? 1 : 0, dest % tiles,
+                         dest / tiles, objType );
         }
     }
-
 
     // The main path: build the poster.
     fh2poster::PosterOptions options;
@@ -404,12 +403,14 @@ int main( int argc, char ** argv )
     QString renderError;
     QImage poster = fh2poster::renderPoster( save, world, assets, options, &res, &renderError );
     if ( poster.isNull() ) {
-        std::fprintf( stderr, "error: %s\n", renderError.isEmpty() ? "poster rendering failed" : renderError.toUtf8().constData() );
+        std::fprintf( stderr, "error: %s\n",
+                      renderError.isEmpty() ? "poster rendering failed" : renderError.toUtf8().constData() );
         return 1;
     }
 
     if ( args.debugMap ) {
-        std::fprintf( stderr, "canvas %dx%d map(%d,%d %dx%d)\n", res.canvasW, res.canvasH, res.map.x, res.map.y, res.map.w, res.map.h );
+        std::fprintf( stderr, "canvas %dx%d map(%d,%d %dx%d)\n", res.canvasW, res.canvasH, res.map.x, res.map.y,
+                      res.map.w, res.map.h );
         for ( const auto & [id, rects] : res.blocks ) {
             std::fprintf( stderr, "block %s: %zu\n", id.c_str(), rects.size() );
             for ( const layout::Rect & r : rects )
@@ -417,20 +418,24 @@ int main( int argc, char ** argv )
         }
         std::fprintf( stderr, "groups: %zu\n", res.groups.size() );
         for ( const layout::GroupRect & g : res.groups )
-            std::fprintf( stderr, "   color %d header(%d,%d %dx%d) body(%d,%d %dx%d)\n", g.color, g.header.x, g.header.y, g.header.w, g.header.h, g.body.x, g.body.y,
-                          g.body.w, g.body.h );
+            std::fprintf( stderr, "   color %d header(%d,%d %dx%d) body(%d,%d %dx%d)\n", g.color, g.header.x,
+                          g.header.y, g.header.w, g.header.h, g.body.x, g.body.y, g.body.w, g.body.h );
     }
 
     if ( !args.quiet ) {
-        std::printf( "game: day %u, week %u, month %u | castles %zu, heroes %zu, kingdoms %zu, events %zu, rumors %zu\n", world.day, world.week,
-                     world.month, world.castles.size(), world.heroes.size(), world.kingdoms.size(), world.events.size(), world.rumors.size() );
+        std::printf(
+            "game: day %u, week %u, month %u | castles %zu, heroes %zu, kingdoms %zu, events %zu, rumors %zu\n",
+            world.day, world.week, world.month, world.castles.size(), world.heroes.size(), world.kingdoms.size(),
+            world.events.size(), world.rumors.size() );
         std::printf( "canvas: %dx%d px (%.1f x %.1f cm), map share: %.0f%%\n", res.canvasW, res.canvasH,
-                     res.canvasW / static_cast<double>( args.dpi ) * 2.54, res.canvasH / static_cast<double>( args.dpi ) * 2.54,
+                     res.canvasW / static_cast<double>( args.dpi ) * 2.54,
+                     res.canvasH / static_cast<double>( args.dpi ) * 2.54,
                      100.0 * mapPx * mapPx / ( res.canvasW * res.canvasH ) );
         for ( const auto & [id, rects] : res.blocks ) {
             if ( rects.empty() )
                 continue;
-            std::printf( "  %-8s x%-2zu  first %dx%d at (%d,%d)\n", id.c_str(), rects.size(), rects[0].w, rects[0].h, rects[0].x, rects[0].y );
+            std::printf( "  %-8s x%-2zu  first %dx%d at (%d,%d)\n", id.c_str(), rects.size(), rects[0].w, rects[0].h,
+                         rects[0].x, rects[0].y );
         }
     }
     for ( const std::string & w : res.warnings )

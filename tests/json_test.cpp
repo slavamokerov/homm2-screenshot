@@ -9,28 +9,31 @@ namespace {
 
 int failures = 0;
 
-#define CHECK( cond, msg )                                                                                                        \
-    do {                                                                                                                          \
-        if ( !( cond ) ) {                                                                                                        \
-            std::printf( "FAIL: %s\n", msg );                                                                                      \
-            ++failures;                                                                                                           \
-        }                                                                                                                         \
+#define CHECK( cond, msg )                                                                                             \
+    do {                                                                                                               \
+        if ( !( cond ) ) {                                                                                             \
+            std::printf( "FAIL: %s\n", msg );                                                                          \
+            ++failures;                                                                                                \
+        }                                                                                                              \
     } while ( 0 )
 
 bool gridEquals( const layout::GridParams & a, const layout::GridParams & b )
 {
-    return a.capW == b.capW && a.floorW == b.floorW && std::abs( a.aspect - b.aspect ) < 0.001f && a.maxRows == b.maxRows
-           && std::abs( a.maxZoneFrac - b.maxZoneFrac ) < 0.001f && a.gap == b.gap && a.padding == b.padding;
+    return a.capW == b.capW && a.floorW == b.floorW && std::abs( a.aspect - b.aspect ) < 0.001f &&
+           a.maxRows == b.maxRows && std::abs( a.maxZoneFrac - b.maxZoneFrac ) < 0.001f && a.gap == b.gap &&
+           a.padding == b.padding;
 }
 
 bool paramsEqual( const layout::LayoutParams & a, const layout::LayoutParams & b )
 {
-    if ( a.frame != b.frame || std::abs( a.sideMinFrac - b.sideMinFrac ) > 0.001f || a.sideWidth != b.sideWidth || a.zones.size() != b.zones.size() )
+    if ( a.frame != b.frame || std::abs( a.sideMinFrac - b.sideMinFrac ) > 0.001f || a.sideWidth != b.sideWidth ||
+         a.zones.size() != b.zones.size() )
         return false;
     for ( size_t i = 0; i < a.zones.size(); ++i ) {
         const layout::ZoneDef & za = a.zones[i];
         const layout::ZoneDef & zb = b.zones[i];
-        if ( za.id != zb.id || za.side != zb.side || za.single != zb.single || std::abs( za.singleAspect - zb.singleAspect ) > 0.001f )
+        if ( za.id != zb.id || za.side != zb.side || za.single != zb.single ||
+             std::abs( za.singleAspect - zb.singleAspect ) > 0.001f )
             return false;
         if ( !gridEquals( za.grid, zb.grid ) )
             return false;
@@ -70,7 +73,8 @@ int main()
     checkMalformed( R"({"zones": [{"id": "x", "side": "top", "single": true}]})", "single without singleAspect" );
     checkMalformed( R"({"zones": [{"id": "x", "side": "top", "single": false}]})", "grid missing" );
     checkMalformed( R"({"zones": [{"id": "x", "side": "top", "grid": {"aspect": 0, "maxRows": 2}}]})", "zero aspect" );
-    checkMalformed( R"({"zones": [{"id": "x", "side": "top", "grid": {"aspect": 0.5, "maxRows": 0}}]})", "zero maxRows" );
+    checkMalformed( R"({"zones": [{"id": "x", "side": "top", "grid": {"aspect": 0.5, "maxRows": 0}}]})",
+                    "zero maxRows" );
     checkMalformed( R"(not json)", "garbage" );
 
     if ( failures == 0 ) {
