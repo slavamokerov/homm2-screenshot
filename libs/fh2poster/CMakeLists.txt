@@ -8,6 +8,10 @@
 
 find_package(Qt6 REQUIRED COMPONENTS Gui)
 
+if(NOT MSVC)
+    set(FH2POSTER_WARN_FLAGS -Wall -Wextra)
+endif()
+
 add_library(fh2poster STATIC
     ${CMAKE_CURRENT_LIST_DIR}/poster.cpp
     ${CMAKE_CURRENT_LIST_DIR}/maprender.cpp
@@ -24,3 +28,6 @@ target_include_directories(fh2poster PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/layout
 )
 target_link_libraries(fh2poster PUBLIC fh2core fh2resources)
+if(NOT MSVC)
+    target_compile_options(fh2poster PRIVATE ${FH2POSTER_WARN_FLAGS})
+endif()

@@ -17,6 +17,9 @@
 *.GM2
 *.GX1
 *.GX2
+# ...except the minimal committed fixtures that make the tests real in CI
+!tests/fixtures/
+!tests/fixtures/*
 
 # Internal working notes (kept local, not part of the published repository)
 /AGENTS.md

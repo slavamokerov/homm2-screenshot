@@ -5,6 +5,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_definitions(QT_NO_KEYWORDS)
 
+# clangd / clang-tidy / Qt Creator read the compilation database.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -135,6 +138,9 @@ add_library(rastercompat STATIC
     libs/rastercompat/rastercompat.cpp
 )
 target_include_directories(rastercompat PUBLIC ${CMAKE_CURRENT_LIST_DIR}/libs/rastercompat/include)
+if(NOT MSVC)
+    target_compile_options(rastercompat PRIVATE -Wall -Wextra)
+endif()
 target_link_libraries(rastercompat PUBLIC ZLIB::ZLIB)
 
 add_executable(homm2-screenshot
@@ -158,9 +164,14 @@ if(BUILD_TESTING)
         tests/world_test.cpp
     )
     target_link_libraries(world_test PRIVATE fh2core)
-    # Needs real saves: -DFH2_TEST_SAVES="path1.sav;path2.sav"
+    # Needs saves: -DFH2_TEST_SAVES="path1.sav;path2.sav" for the developer's
+    # own files; the committed minimal fixtures make the test real in CI.
     if(FH2_TEST_SAVES)
         add_test(NAME world_test COMMAND world_test ${FH2_TEST_SAVES})
+    elseif(EXISTS "${CMAKE_SOURCE_DIR}/tests/fixtures")
+        add_test(NAME world_test COMMAND world_test
+            "${CMAKE_SOURCE_DIR}/tests/fixtures/fixture_standard.sav"
+            "${CMAKE_SOURCE_DIR}/tests/fixtures/fixture_campaign.savc")
     endif()
 
     add_executable(json_test
@@ -176,9 +187,15 @@ if(BUILD_TESTING)
     )
     target_include_directories(homm2_test PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
     target_link_libraries(homm2_test PRIVATE h2core fh2core)
-    # Needs an original .GM1 fixture: -DH2_TEST_FIXTURES="dir;path.gm1"
+    # Needs original HoMM2 saves: -DH2_TEST_FIXTURES="path1;path2" for the
+    # developer's own files; the committed minimal fixtures make the test
+    # real in CI.
     if(H2_TEST_FIXTURES)
         add_test(NAME homm2_test COMMAND homm2_test ${H2_TEST_FIXTURES})
+    elseif(EXISTS "${CMAKE_SOURCE_DIR}/tests/fixtures")
+        add_test(NAME homm2_test COMMAND homm2_test
+            "${CMAKE_SOURCE_DIR}/tests/fixtures/BASE.GM1"
+            "${CMAKE_SOURCE_DIR}/tests/fixtures/NEWGAME1.GMC")
     endif()
 
     # Renderer parity: draw the same scene via real Qt (CLI reference) and via
