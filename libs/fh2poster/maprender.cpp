@@ -8,6 +8,33 @@
 namespace fh2poster {
 
 namespace {
+namespace {
+
+// Qt 6.9 deprecated QImage::mirrored() in favor of flipped(Qt::Orientations),
+// but flipped() does not exist before 6.9 (CI builds Qt 6.4/6.8 on Linux and
+// Windows). One helper per direction covers the whole range without
+// deprecation warnings.
+inline QImage flipIfHorizontal( const QImage & img, bool on )
+{
+    if ( !on )
+        return img;
+#if QT_VERSION >= QT_VERSION_CHECK( 6, 9, 0 )
+    return img.flipped( Qt::Horizontal );
+#else
+    return img.mirrored( true, false );
+#endif
+}
+
+inline QImage flipVertical( const QImage & img )
+{
+#if QT_VERSION >= QT_VERSION_CHECK( 6, 9, 0 )
+    return img.flipped( Qt::Vertical );
+#else
+    return img.mirrored( false, true );
+#endif
+}
+
+} // namespace
 
 constexpr int TILE = 32;
 
@@ -688,9 +715,9 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
             QImage ground = _a.tilSprite( "GROUND32.TIL", t.terrainImageIndex ).image;
             const uint32_t shape = t.terrainFlags & 0x3u;
             if ( shape & 2 )
-                ground = ground.flipped( Qt::Horizontal );
+                ground = flipIfHorizontal( ground, true );
             if ( shape & 1 )
-                ground = ground.flipped( Qt::Vertical );
+                ground = flipVertical( ground );
             blitTile( ground, x, y );
         }
     }
@@ -829,7 +856,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         if ( !b.below.isEmpty() )
             p.drawImage(
                 QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
-                ( u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite ).copy( b.below ) );
+                flipIfHorizontal( u.sprite, u.flip ).copy( b.below ) );
     }
 
     // --- 4. Shadows ---
@@ -865,7 +892,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         if ( !b.below.isEmpty() )
             p.drawImage(
                 QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.below.width() : 0 ), ty * TILE + TILE ),
-                ( u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite ).copy( b.below ) );
+                flipIfHorizontal( u.sprite, u.flip ).copy( b.below ) );
     }
 
     // --- 6. Object layer ---
@@ -901,7 +928,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.on.isEmpty() ) {
-            const QImage src = u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite;
+            const QImage src = flipIfHorizontal( u.sprite, u.flip );
             p.drawImage( QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.on.width() : 0 ),
                                  ty * TILE + std::max( 0, u.oy ) ),
                          src.copy( b.on ) );
@@ -941,14 +968,14 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
         const int ty = u.tileIndex / w;
         const Bands b = splitBands( u.oy, u.sprite.height(), u.sprite.width() );
         if ( !b.above.isEmpty() ) {
-            const QImage src = u.flip ? u.sprite.flipped( Qt::Horizontal ) : u.sprite;
+            const QImage src = flipIfHorizontal( u.sprite, u.flip );
             p.drawImage(
                 QPoint( tx * TILE + u.ox + ( u.flip ? u.sprite.width() - b.above.width() : 0 ), ty * TILE + u.oy ),
                 src.copy( b.above ) );
         }
         // The hero's flag, drawn on top of the body.
         if ( u.isHero && !u.flag.isNull() ) {
-            const QImage fsrc = u.flip ? u.flag.flipped( Qt::Horizontal ) : u.flag;
+            const QImage fsrc = flipIfHorizontal( u.flag, u.flip );
             p.drawImage( tx * TILE + u.fOx, ty * TILE + u.fOy, fsrc );
         }
     }
@@ -1090,7 +1117,7 @@ QImage MapRender::render( const fh2::WorldData & world, int mapPx, int selectedC
                         if ( !sp.isNull() ) {
                             const QImage & im = sp.image;
                             const int ox = revert ? ( TILE - sp.offsetX - im.width() ) : sp.offsetX;
-                            blitAt( revert ? im.flipped( Qt::Horizontal ) : im, x * TILE + ox, y * TILE + sp.offsetY );
+                            blitAt( flipIfHorizontal( im, revert ), x * TILE + ox, y * TILE + sp.offsetY );
                         }
                     }
                 }

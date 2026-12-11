@@ -10,6 +10,33 @@
 namespace fh2poster {
 
 namespace {
+namespace {
+
+// Qt 6.9 deprecated QImage::mirrored() in favor of flipped(Qt::Orientations),
+// but flipped() does not exist before 6.9 (CI builds Qt 6.4/6.8 on Linux and
+// Windows). One helper per direction covers the whole range without
+// deprecation warnings.
+inline QImage flipIfHorizontal( const QImage & img, bool on )
+{
+    if ( !on )
+        return img;
+#if QT_VERSION >= QT_VERSION_CHECK( 6, 9, 0 )
+    return img.flipped( Qt::Horizontal );
+#else
+    return img.mirrored( true, false );
+#endif
+}
+
+inline QImage flipVertical( const QImage & img )
+{
+#if QT_VERSION >= QT_VERSION_CHECK( 6, 9, 0 )
+    return img.flipped( Qt::Vertical );
+#else
+    return img.mirrored( false, true );
+#endif
+}
+
+} // namespace
 
 const fh2::WorldKingdom * kingdomOfColor( const fh2::WorldData & world, int color )
 {
@@ -99,9 +126,9 @@ QImage InfoChips::renderChip( const std::string & chip, const fh2::WorldData & w
                         // tiles carry a water/shore direction in terrainFlags.
                         const uint32_t shape = t.terrainFlags & 0x3u;
                         if ( shape & 2u )
-                            g = g.flipped( Qt::Horizontal );
+                            g = flipIfHorizontal( g, true );
                         if ( shape & 1u )
-                            g = g.flipped( Qt::Vertical );
+                            g = flipVertical( g );
                         wp.drawImage( tx * TILE, ty * TILE, g );
                     }
                     if ( fogActive &&

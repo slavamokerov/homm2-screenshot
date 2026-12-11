@@ -59,6 +59,13 @@ bool writePng( const uint8_t * rgba, int w, int h, const std::string & fileName 
     return wr == out.size();
 }
 
+// GCC's fortify analysis cannot bound zlen against the destination size
+// (the relation holds by construction: the buffer is 8 + zlen + 4 bytes),
+// and turns the copy into a -Wstringop-overflow false positive under -O3.
+#if defined( __GNUC__ ) && !defined( __clang__ )
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
 std::vector<uint8_t> encodePng( const uint8_t * rgba, int w, int h )
 {
     // Assemble raw scanlines with a leading filter byte (0 = none).
@@ -129,6 +136,9 @@ std::vector<uint8_t> encodePng( const uint8_t * rgba, int w, int h )
     out.insert( out.end(), e, e + 12 );
     return out;
 }
+#if defined( __GNUC__ ) && !defined( __clang__ )
+#pragma GCC diagnostic pop
+#endif
 
 std::vector<uint8_t> encodeIndexedPng( const std::vector<uint8_t> & idx, const std::vector<QRgb> & ct, int w, int h )
 {
