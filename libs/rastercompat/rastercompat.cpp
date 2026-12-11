@@ -80,9 +80,12 @@ std::vector<uint8_t> encodePng( const uint8_t * rgba, int w, int h )
         dst[1] = ( uint8_t )( len >> 16 );
         dst[2] = ( uint8_t )( len >> 8 );
         dst[3] = ( uint8_t )len;
-        std::memcpy( dst + 4, type, 4 );
-        if ( n )
-            std::memcpy( dst + 8, data, n );
+        dst[4] = ( uint8_t )type[0];
+        dst[5] = ( uint8_t )type[1];
+        dst[6] = ( uint8_t )type[2];
+        dst[7] = ( uint8_t )type[3];
+        for ( size_t i = 0; i < n; ++i )
+            dst[8 + i] = data[i];
         uint32_t crc = ( uint32_t )0xFFFFFFFFu;
         for ( size_t i = 0; i < n + 4; ++i ) {
             crc ^= ( i < 4 ? ( uint8_t )type[i] : data[i - 4] );

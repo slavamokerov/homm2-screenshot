@@ -146,7 +146,7 @@ GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, 
         }
 
         if ( best.k == 0 || w > best.w || ( w == best.w && extent < best.content ) )
-            best = GridPick{ k, rows, w, h, extent };
+            best = GridPick{ k, rows, w, h, extent, {}, {} };
     }
 
     if ( best.k == 0 ) {
@@ -165,7 +165,7 @@ GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, 
             const int h = static_cast<int>( std::lround( w * g.aspect ) );
             const int extent = rows * h + ( rows - 1 ) * g.gap + pad2;
             if ( best.k == 0 || w > best.w || ( w == best.w && extent < best.content ) )
-                best = GridPick{ k, rows, w, h, extent };
+                best = GridPick{ k, rows, w, h, extent, {}, {} };
         }
     }
 
@@ -186,7 +186,7 @@ GridPick pickGrid( const GridParams & g, int count, int zoneLen, int maxExtent, 
         if ( g.floorW > 0 )
             warnings.push_back( "zone '" + zoneId + "': elements are smaller than the readable minimum (" +
                                 std::to_string( g.floorW ) + " px); reduce the map scale or the element count" );
-        best = GridPick{ k, rows, w, h, extent };
+        best = GridPick{ k, rows, w, h, extent, {}, {} };
     }
 
     return best;
