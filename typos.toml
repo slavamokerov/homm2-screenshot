@@ -1,0 +1,17 @@
+# Typo exceptions, each with a reason. The gate must fail on any new typo:
+# verify with `printf 'fn teh() {}\n' > zz.cpp && typos zz.cpp` (exits non-zero).
+
+[files]
+extend-exclude = [
+    "vendor/**", # synced snapshot of the origin repos' cores (checked there)
+]
+
+[default.extend-words]
+sav = "sav" # fheroes2 save file extension, referenced in help text and docs
+Paeth = "Paeth" # PNG filter type name (the original algorithm's author)
+Wel = "Wel"   # fragment of "Wel2", the original game's resource silo building
+WEL = "WEL"   # uppercase sprite-name fragment of the same (WEL*.ICN)
+
+[default.extend-identifiers]
+bord = "bord" # short for "border" (IcnSprite border param, poster.cpp)
+ba = "ba"     # "blue alpha" byte of an RGBA pixel (rastercompat.cpp)

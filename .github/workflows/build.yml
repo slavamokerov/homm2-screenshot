@@ -23,7 +23,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v4
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Install Qt and zlib (Windows)
         if: matrix.qt == 'aqt'
@@ -37,28 +38,29 @@ jobs:
         if: matrix.qt == 'apt'
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-base-dev cmake ninja-build
+          sudo apt-get install -y qt6-base-dev ninja-build
 
       - name: Install Qt (macOS)
         if: matrix.qt == 'brew'
-        run: brew install qt cmake ninja
+        run: brew install qt
 
       - name: Configure
         shell: bash
         run: |
           if [ "${{ matrix.qt }}" = "brew" ]; then
-            cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DCMAKE_BUILD_TYPE=Release
+            cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" \
+              -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Werror"
           elif [ "${{ matrix.qt }}" = "aqt" ]; then
-            cmake -S . -B build \
+            cmake -S . -B build -G Ninja \
               -DCMAKE_PREFIX_PATH="${{ runner.tool_cache }}/Qt/6.8.2/msvc2022_64" \
               -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" \
               -DCMAKE_BUILD_TYPE=Release
           else
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Werror"
           fi
 
       - name: Build
-        run: cmake --build build --config Release -j 4
+        run: cmake --build build -j 4
 
       - name: Test
         shell: bash
@@ -70,3 +72,23 @@ jobs:
             cp "$VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/"*.dll build/Release/
           fi
           ctest --test-dir build -C Release --output-on-failure --timeout 120
+
+  sanitize:
+    name: ASan + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v4
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Install Qt and clang
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev clang
+      - name: Configure
+        run: >
+          cmake -S . -B build-san -G Ninja
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - name: Build
+        run: cmake --build build-san
+      - name: Test
+        run: ctest --test-dir build-san --output-on-failure
