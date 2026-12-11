@@ -65,6 +65,7 @@ bool writePng( const uint8_t * rgba, int w, int h, const std::string & fileName 
 #if defined( __GNUC__ ) && !defined( __clang__ )
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wstringop-overflow"
+#pragma GCC diagnostic ignored "-Wrestrict"
 #endif
 std::vector<uint8_t> encodePng( const uint8_t * rgba, int w, int h )
 {
