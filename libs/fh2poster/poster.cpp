@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QPainter>
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <map>
 #include <set>
