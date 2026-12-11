@@ -19,7 +19,9 @@ int32_t mapCreature( int8_t id )
 
 int32_t mapRace( uint8_t faction )
 {
-    if ( faction > 5 )
+    // Original map header semantics: 0..5 = fixed faction, 6 = multi,
+    // 7 = random, 0xFF = none (matches fheroes2's Race::IndexToRace).
+    if ( faction > 7 )
         return 0;
     return 1 << faction;
 }
@@ -27,22 +29,27 @@ int32_t mapRace( uint8_t faction )
 uint8_t mapColor( uint8_t color )
 {
     // HoMM2 playerData.color (0=blue,1=green,2=red,3=yellow,4=orange,5=purple)
-    // -> fheroes2 PlayerColor bit (RED=1,GREEN=2,BLUE=4,YELLOW=8,ORANGE=16,PURPLE=32).
-    static const uint8_t kMap[6] = { 0x04, 0x02, 0x01, 0x08, 0x10, 0x20 };
+    // -> fheroes2 PlayerColor bit (BLUE=1,GREEN=2,RED=4,YELLOW=8,ORANGE=16,PURPLE=32).
+    // The original color index coincides with the bit position.
     if ( color > 5 )
         return 0;
-    return kMap[color];
+    return static_cast<uint8_t>( 1u << color );
 }
 
 uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
 {
-    // homm2 bit -> fheroes2 bit. Verified on saves: bit 25 is the
-    // Dwelling-2 upgrade (Cottage), etc.
+    // homm2 bit -> fheroes2 bit. The original building enum (see Ironfist
+    // town_globals.h) and the original save semantics (Ironfist town.cpp:
+    // buying an upgrade CLEARS the base dwelling bit) drive the mapping:
+    // bits 25..30 are the dwelling upgrades, and because the original drops
+    // the base bit when the upgrade is built, the fheroes2 mask must carry
+    // both the base dwelling and the upgrade (fheroes2 asserts the base is
+    // built for every upgrade in Castle::_isExactBuildingBuilt).
     static const uint32_t kTable[] = {
         0x00000000, // 0: Mage Guild (levels written separately)
         0x00000001, // 1: Thieves' Guild
         0x00000002, // 2: Tavern
-        0x00000004, // 3: Shipyard
+        0x00000004, // 3: Shipyard (dock)
         0x00000008, // 4: Well
         0x00080000, // 5: Tent
         0x00000800, // 6: Castle
@@ -53,23 +60,23 @@ uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
         0x00000100, // 11: Wel2 (resource silo)
         0x00000200, // 12: Moat
         0x00000400, // 13: Spec (fortifications etc.)
-        0x00002000, // 14: Shrine (PoL)
+        0x00000000, // 14: Boat (no fheroes2 building equivalent)
         0x00001000, // 15: Captain's Quarters
-        0x00000000, // 16: (unused)
-        0x00000000, // 17: (unused)
-        0x00000000, // 18: (unused)
+        0x00000000, // 16: EXT_0 (expansion-specific buildings)
+        0x00000000, // 17: EXT_1
+        0x00000000, // 18: EXT_2
         0x00100000, // 19: Dwelling 1
         0x00200000, // 20: Dwelling 2
         0x00400000, // 21: Dwelling 3
         0x00800000, // 22: Dwelling 4
         0x01000000, // 23: Dwelling 5
         0x02000000, // 24: Dwelling 6
-        0x04000000, // 25: Dwelling 2 upgrade
-        0x08000000, // 26: Dwelling 3 upgrade
-        0x10000000, // 27: Dwelling 4 upgrade
-        0x20000000, // 28: Dwelling 5 upgrade
-        0x40000000, // 29: Dwelling 6 upgrade
-        0x80000000, // 30: Dwelling 6 upgrade 2
+        0x00200000 | 0x04000000, // 25: Dwelling 2 upgrade -> M2 | U2
+        0x00400000 | 0x08000000, // 26: Dwelling 3 upgrade -> M3 | U3
+        0x00800000 | 0x10000000, // 27: Dwelling 4 upgrade -> M4 | U4
+        0x01000000 | 0x20000000, // 28: Dwelling 5 upgrade -> M5 | U5
+        0x02000000 | 0x40000000, // 29: Dwelling 6 upgrade -> M6 | U6
+        0x02000000 | 0x40000000 | 0x80000000, // 30: Dwelling 6 upgrade 2 (Black Dragon) -> M6 | U6 | U7
     };
 
     uint32_t out = 0;
@@ -84,6 +91,47 @@ uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
 }
 
 namespace {
+
+// The original stores the player's faction in the map header as 0..5
+// (fixed), 6 (multi) or 7 (random). Multi/random races were resolved by
+// the original game when the scenario started, so the concrete race has to
+// be recovered from the player's own data: the first owned castle (the
+// starting one) or the current hero. Never returns Race::NONE: fheroes2
+// rejects it in Race::isEvilRace (race.cpp assert — issue #1).
+int32_t resolvePlayerRace( const Save & src, int srcIdx )
+{
+    const uint8_t faction = src.header.playerFactions[static_cast<size_t>( srcIdx )];
+    if ( faction <= 5 )
+        return mapRace( faction );
+
+    const Player & pl = src.players[static_cast<size_t>( srcIdx )];
+    for ( int8_t ci : pl.castlesOwned ) {
+        if ( ci >= 0 && static_cast<size_t>( ci ) < src.castles.size() ) {
+            const Castle & c = src.castles[static_cast<size_t>( ci )];
+            if ( c.exists && c.ownerIdx == srcIdx && c.factionID <= 5 )
+                return mapRace( c.factionID );
+        }
+    }
+
+    int heroIdx = pl.curHeroIdx;
+    if ( heroIdx < 0 || heroIdx >= kNumHeroes ) {
+        for ( int8_t hIdx : pl.heroesOwned ) {
+            if ( hIdx >= 0 && hIdx < kNumHeroes ) {
+                heroIdx = hIdx;
+                break;
+            }
+        }
+    }
+    if ( heroIdx >= 0 && heroIdx < kNumHeroes ) {
+        const Hero & hero = src.heroes[static_cast<size_t>( heroIdx )];
+        if ( hero.ownerIdx == srcIdx && hero.factionID <= 5 )
+            return mapRace( hero.factionID );
+    }
+
+    // Nothing to resolve from: fall back to Knight so that the written race
+    // is always a valid single-race bitmask.
+    return mapRace( 0 );
+}
 
 uint32_t mapSecondary( uint8_t idx )
 {
@@ -365,13 +413,18 @@ void convertCastle( const Castle & src, h2conv::WorldData::CastleOut & out, uint
         }
     }
     for ( int i = 0; i < 6; ++i ) {
-        // fheroes2 keeps 6 dwelling slots; the original stores the base and
-        // upgraded dwellings separately (12 values), so merge them.
+        // fheroes2 keeps 6 dwelling slots (one per level); the original
+        // stores the counts per building bit (12 values):
+        // [D1..D6, U2..U7] — slot i holds level i's base dwelling and slot
+        // 6 + (i - 1) its upgrade (the level-6 upgrade adds a second slot
+        // 11). Merge them per level.
         uint32_t count = 0;
         if ( i < static_cast<int>( src.dwellingCounts.size() ) )
             count += src.dwellingCounts[i];
-        if ( i + 6 < static_cast<int>( src.dwellingCounts.size() ) )
-            count += src.dwellingCounts[i + 6];
+        if ( i >= 1 && i + 5 < static_cast<int>( src.dwellingCounts.size() ) )
+            count += src.dwellingCounts[i + 5];
+        if ( i == 5 && 11 < static_cast<int>( src.dwellingCounts.size() ) )
+            count += src.dwellingCounts[11];
         out.dwellingCounts.push_back( count );
     }
     for ( int i = 0; i < 5; ++i ) {
@@ -1168,14 +1221,25 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
     // Player colors: the source stores an index per player; the kingdom
     // color is the bitmask. "Alive" = not in playerDead; "human" =
     // playerAlive (the original's gbHumanPlayer flag).
+    // A slot is a real player only when it also has a valid faction (0..5
+    // fixed, 6 multi, 7 random) and a valid color: original campaign saves
+    // keep 0xFF in both for the slots that are not part of the current
+    // scenario, and fheroes2 rejects Race::NONE (race 0) in
+    // Race::isEvilRace (race.cpp assert).
     std::vector<uint8_t> playerColorBits( 6, 0 );
+    for ( int i = 0; i < 6; ++i ) {
+        if ( i < static_cast<int>( src.players.size() ) )
+            playerColorBits[i] = mapColor( src.players[i].color );
+    }
+    auto isRealPlayer = [&]( int i ) {
+        if ( i < 0 || i >= 6 || i >= static_cast<int>( src.players.size() ) || i >= static_cast<int>( h.playerFactions.size() ) )
+            return false;
+        return !h.playerDead[i] && h.playerFactions[i] <= 7 && playerColorBits[i] != 0;
+    };
     std::set<int32_t> aliveColors;
     for ( int i = 0; i < 6; ++i ) {
-        if ( i < static_cast<int>( src.players.size() ) ) {
-            playerColorBits[i] = mapColor( src.players[i].color );
-            if ( !h.playerDead[i] )
-                aliveColors.insert( playerColorBits[i] );
-        }
+        if ( isRealPlayer( i ) )
+            aliveColors.insert( playerColorBits[i] );
     }
 
     // Kingdoms: fheroes2 always serializes 7 records (std::array<Kingdom, 7>):
@@ -1189,7 +1253,7 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
         if ( slot < 0 || slot > 5 )
             continue;
         h2conv::WorldData::KingdomOut & k = world.kingdoms[slot];
-        if ( h.playerDead[i] ) {
+        if ( !isRealPlayer( i ) ) {
             k.color = 0; // empty kingdom record
             continue;
         }
@@ -1423,19 +1487,30 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
     world.playersColors = 0;
     for ( uint8_t cbit : aliveColors )
         world.playersColors |= cbit;
+    // The current player follows the human (giCurPlayer); fall back to the
+    // first alive player when the index is stale or the slot is not a real
+    // player (factionless campaign slots are excluded above).
     world.currentPlayerColor = 0;
-    for ( int i = 0; i < 6; ++i ) {
-        if ( !h.playerDead[i] ) {
-            world.currentPlayerColor = playerColorBits[i];
-            break;
-        }
-    }
+    const int cur = h.curPlayer;
+    if ( isRealPlayer( cur ) )
+        world.currentPlayerColor = playerColorBits[cur];
+    else if ( !aliveColors.empty() )
+        world.currentPlayerColor = static_cast<uint8_t>( *aliveColors.begin() );
     world.players.clear();
-    for ( uint8_t cbit : aliveColors ) {
-        // Find the source player index for this color bit.
+    // fheroes2 reads the player records in PlayerColorsVector order (BLUE,
+    // GREEN, RED, YELLOW, ORANGE, PURPLE — see Players::operator>>); writing
+    // them in bit order swaps the records between colors whenever fewer than
+    // six players are alive (every campaign save).
+    static const uint8_t kFh2ColorOrder[6] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20 };
+    for ( uint8_t cbit : kFh2ColorOrder ) {
+        if ( aliveColors.count( cbit ) == 0 )
+            continue;
+        // Find the source player index for this color bit. Only real
+        // players are considered: a factionless slot sharing the color
+        // would otherwise inject Race::NONE into the save.
         int srcIdx = -1;
         for ( int i = 0; i < 6; ++i ) {
-            if ( playerColorBits[i] == cbit ) {
+            if ( playerColorBits[i] == cbit && isRealPlayer( i ) ) {
                 srcIdx = i;
                 break;
             }
@@ -1456,22 +1531,24 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
         p.handicapStatus = 0;
         world.players.push_back( p );
     }
-    // Control flags: the original marks human players in playerAlive
-    // (gbHumanPlayer); the rest are AI. The game area camera is restored
-    // from the player's focus (FOCUS_HEROES + the hero's tile index).
     // Control flags: the human player is giCurPlayer (an index into players[],
-    // the player whose turn it is). Only that one is CONTROL_HUMAN; the rest are AI.
+    // the player whose turn it is). Only that one is CONTROL_HUMAN; the rest
+    // are AI. The game area camera is restored from the player's focus
+    // (FOCUS_HEROES + the hero's tile index).
+    bool hasHuman = false;
     for ( size_t i = 0; i < world.players.size(); ++i ) {
         int srcIdx = -1;
         for ( int j = 0; j < 6; ++j ) {
-            if ( playerColorBits[j] == world.players[i].color ) {
+            if ( playerColorBits[j] == world.players[i].color && isRealPlayer( j ) ) {
                 srcIdx = j;
                 break;
             }
         }
         world.players[i].control = ( srcIdx >= 0 && srcIdx == static_cast<int>( h.curPlayer ) ) ? 1 : 4;
+        if ( world.players[i].control == 1 )
+            hasHuman = true;
         if ( srcIdx >= 0 ) {
-            world.players[i].race = mapRace( h.playerFactions[srcIdx] );
+            world.players[i].race = resolvePlayerRace( src, srcIdx );
 
             int heroIdx = src.players[srcIdx].curHeroIdx;
             if ( heroIdx < 0 || heroIdx >= kNumHeroes ) {
@@ -1488,6 +1565,17 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
                     world.players[i].focusType = 1; // FOCUS_HEROES
                     world.players[i].focusIndex = hero.y * h.mapWidth + hero.x;
                 }
+            }
+        }
+    }
+    // Degenerate saves (e.g. a campaign "new game" state) may point
+    // giCurPlayer at a slot that was excluded above; make the current player
+    // human so the game still has a playable side.
+    if ( !hasHuman && !world.players.empty() ) {
+        for ( auto & p : world.players ) {
+            if ( p.color == world.currentPlayerColor ) {
+                p.control = 1;
+                break;
             }
         }
     }
